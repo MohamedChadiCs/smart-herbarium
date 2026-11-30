@@ -1,0 +1,5571 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Smart Herbarium API",
+    "version": "0.1.0",
+    "description": "Route inventory generated from the running application. Request and response body schemas are NOT included: they live in the shared Zod schemas (shared/src). Permissions listed under x-required-permissions are all required."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/analytics/collections": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "operationId": "get__api_v1_analytics_collections",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "analytics:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/overview": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "operationId": "get__api_v1_analytics_overview",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "analytics:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/research": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "operationId": "get__api_v1_analytics_research",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "analytics:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/taxonomy": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "operationId": "get__api_v1_analytics_taxonomy",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "analytics:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit-logs": {
+      "get": {
+        "tags": [
+          "audit-logs"
+        ],
+        "operationId": "get__api_v1_audit_logs",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "audit:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "post__api_v1_auth_login",
+        "parameters": [],
+        "security": [],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "post__api_v1_auth_logout",
+        "parameters": [],
+        "security": [],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "get__api_v1_auth_me",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "post__api_v1_auth_refresh",
+        "parameters": [],
+        "security": [],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conservation/alerts": {
+      "get": {
+        "tags": [
+          "conservation"
+        ],
+        "operationId": "get__api_v1_conservation_alerts",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "conservation:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conservation/records": {
+      "post": {
+        "tags": [
+          "conservation"
+        ],
+        "operationId": "post__api_v1_conservation_records",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "conservation:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conservation/records/{id}/resolve": {
+      "post": {
+        "tags": [
+          "conservation"
+        ],
+        "operationId": "post__api_v1_conservation_records_id_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "conservation:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exports/darwin-core": {
+      "get": {
+        "tags": [
+          "exports"
+        ],
+        "operationId": "get__api_v1_exports_darwin_core",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "dataset:export"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exports/darwin-core/mapping": {
+      "get": {
+        "tags": [
+          "exports"
+        ],
+        "operationId": "get__api_v1_exports_darwin_core_mapping",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "dataset:export"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/files/{id}": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "operationId": "get__api_v1_files_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gis/compare-periods": {
+      "get": {
+        "tags": [
+          "gis"
+        ],
+        "operationId": "get__api_v1_gis_compare_periods",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "gis:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gis/coverage": {
+      "get": {
+        "tags": [
+          "gis"
+        ],
+        "operationId": "get__api_v1_gis_coverage",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "gis:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gis/density": {
+      "get": {
+        "tags": [
+          "gis"
+        ],
+        "operationId": "get__api_v1_gis_density",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "gis:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gis/distribution": {
+      "get": {
+        "tags": [
+          "gis"
+        ],
+        "operationId": "get__api_v1_gis_distribution",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "gis:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gis/regions": {
+      "get": {
+        "tags": [
+          "gis"
+        ],
+        "operationId": "get__api_v1_gis_regions",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "gis:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gis/specimens": {
+      "get": {
+        "tags": [
+          "gis"
+        ],
+        "operationId": "get__api_v1_gis_specimens",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "gis:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "get__api_v1_health",
+        "parameters": [],
+        "security": [],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/herbaria": {
+      "get": {
+        "tags": [
+          "herbaria"
+        ],
+        "operationId": "get__api_v1_herbaria",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "institution:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "herbaria"
+        ],
+        "operationId": "post__api_v1_herbaria",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "institution:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/herbaria/{id}": {
+      "patch": {
+        "tags": [
+          "herbaria"
+        ],
+        "operationId": "patch__api_v1_herbaria_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "institution:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identifications/{id}/approve": {
+      "post": {
+        "tags": [
+          "identifications"
+        ],
+        "operationId": "post__api_v1_identifications_id_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "identification:review"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identifications/{id}/reject": {
+      "post": {
+        "tags": [
+          "identifications"
+        ],
+        "operationId": "post__api_v1_identifications_id_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "identification:review"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identifications/queue": {
+      "get": {
+        "tags": [
+          "identifications"
+        ],
+        "operationId": "get__api_v1_identifications_queue",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "identification:review"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/institutions": {
+      "get": {
+        "tags": [
+          "institutions"
+        ],
+        "operationId": "get__api_v1_institutions",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "institution:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "institutions"
+        ],
+        "operationId": "post__api_v1_institutions",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "institution:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/institutions/{id}": {
+      "patch": {
+        "tags": [
+          "institutions"
+        ],
+        "operationId": "patch__api_v1_institutions_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "institution:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/labels": {
+      "post": {
+        "tags": [
+          "labels"
+        ],
+        "operationId": "post__api_v1_labels",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "label:print"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "operationId": "get__api_v1_loans",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "loan:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "operationId": "post__api_v1_loans",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "loan:request"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{id}": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "operationId": "get__api_v1_loans_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "loan:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{id}/approve": {
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "operationId": "post__api_v1_loans_id_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "loan:review"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{id}/cancel": {
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "operationId": "post__api_v1_loans_id_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "loan:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{id}/dispatch": {
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "operationId": "post__api_v1_loans_id_dispatch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "loan:process"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{id}/reject": {
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "operationId": "post__api_v1_loans_id_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "loan:review"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{id}/return": {
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "operationId": "post__api_v1_loans_id_return",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "loan:process"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "get__api_v1_notifications",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/{id}/read": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "post__api_v1_notifications_id_read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/preferences": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "get__api_v1_notifications_preferences",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "put__api_v1_notifications_preferences",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/read-all": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "post__api_v1_notifications_read_all",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/unread-count": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "get__api_v1_notifications_unread_count",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations": {
+      "get": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "get__api_v1_observations",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "post__api_v1_observations",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "observation:create"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/{id}": {
+      "get": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "get__api_v1_observations_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "patch__api_v1_observations_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "observation:create"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/{id}/comments": {
+      "post": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "post__api_v1_observations_id_comments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/{id}/files": {
+      "post": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "post__api_v1_observations_id_files",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "file:upload"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/{id}/history": {
+      "get": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "get__api_v1_observations_id_history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/{id}/review": {
+      "post": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "post__api_v1_observations_id_review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "observation:review"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/categories": {
+      "get": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "get__api_v1_observations_categories",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "observations"
+        ],
+        "operationId": "post__api_v1_observations_categories",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "setting:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/files/{id}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "operationId": "get__api_v1_public_files_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/specimens/{code}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "operationId": "get__api_v1_public_specimens_code_",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "x-required-permissions": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports": {
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "operationId": "post__api_v1_reports",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "report:generate"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/types": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "operationId": "get__api_v1_reports_types",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "report:generate"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:create"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "patch__api_v1_research_projects_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/activity": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_id_activity",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/archive": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_archive",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/export.csv": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_id_export_csv",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/files": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_id_files",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_files",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "file:upload"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/invitation/accept": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_invitation_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/invitation/decline": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_invitation_decline",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/join-request": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_join_request",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/members": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_id_members",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_members",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/members/{userId}": {
+      "delete": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "delete__api_v1_research_projects_id_members_userId_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "patch__api_v1_research_projects_id_members_userId_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/members/{userId}/approve": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_members_userId_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/members/{userId}/reject": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_members_userId_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/milestones": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_id_milestones",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_milestones",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/milestones/{mid}": {
+      "patch": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "patch__api_v1_research_projects_id_milestones_mid_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/notes": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_id_notes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_notes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/notes/{noteId}": {
+      "patch": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "patch__api_v1_research_projects_id_notes_noteId_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "noteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/publications": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_id_publications",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_publications",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/publications/{pubId}": {
+      "patch": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "patch__api_v1_research_projects_id_publications_pubId_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pubId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/restore": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/specimens": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_id_specimens",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "post__api_v1_research_projects_id_specimens",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/{id}/specimens/{specimenId}": {
+      "delete": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "delete__api_v1_research_projects_id_specimens_specimenId_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "specimenId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/projects/people": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "operationId": "get__api_v1_research_projects_people",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "project:create"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/roles": {
+      "get": {
+        "tags": [
+          "roles"
+        ],
+        "operationId": "get__api_v1_roles",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "role:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan": {
+      "get": {
+        "tags": [
+          "scan"
+        ],
+        "operationId": "get__api_v1_scan",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/export.csv": {
+      "post": {
+        "tags": [
+          "search"
+        ],
+        "operationId": "post__api_v1_search_export_csv",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:export"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/fields": {
+      "get": {
+        "tags": [
+          "search"
+        ],
+        "operationId": "get__api_v1_search_fields",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/run": {
+      "post": {
+        "tags": [
+          "search"
+        ],
+        "operationId": "post__api_v1_search_run",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/saved": {
+      "get": {
+        "tags": [
+          "search"
+        ],
+        "operationId": "get__api_v1_search_saved",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "search"
+        ],
+        "operationId": "post__api_v1_search_saved",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/saved/{id}": {
+      "delete": {
+        "tags": [
+          "search"
+        ],
+        "operationId": "delete__api_v1_search_saved_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "search"
+        ],
+        "operationId": "put__api_v1_search_saved_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/saved/{id}/run": {
+      "get": {
+        "tags": [
+          "search"
+        ],
+        "operationId": "get__api_v1_search_saved_id_run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:create"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "patch__api_v1_specimens_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:update"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/archive": {
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens_id_archive",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:archive"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/codes": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_id_codes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "code:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens_id_codes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "code:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/codes/{scheme}/image": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_id_codes_scheme_image",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "scheme",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "label:print"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/conservation": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_id_conservation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "conservation:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/duplicates": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_id_duplicates",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:update"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/duplicates/{otherId}/review": {
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens_id_duplicates_otherId_review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "otherId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:update"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/files": {
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens_id_files",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "file:upload"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/history": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_id_history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/identifications": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_id_identifications",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens_id_identifications",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "identification:propose"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/label.pdf": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_id_label_pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "label:print"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/missing": {
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens_id_missing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:move"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/movements": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_id_movements",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/restore": {
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens_id_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:archive"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/{id}/transfer": {
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens_id_transfer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:move"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/duplicate-check": {
+      "post": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "post__api_v1_specimens_duplicate_check",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:create"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specimens/export.csv": {
+      "get": {
+        "tags": [
+          "specimens"
+        ],
+        "operationId": "get__api_v1_specimens_export_csv",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:export"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/inventory": {
+      "get": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "get__api_v1_storage_inventory",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/transfers": {
+      "post": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "post__api_v1_storage_transfers",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "specimen:move"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/types": {
+      "get": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "get__api_v1_storage_types",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "post__api_v1_storage_types",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/types/defaults": {
+      "post": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "post__api_v1_storage_types_defaults",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/units": {
+      "get": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "get__api_v1_storage_units",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "post__api_v1_storage_units",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/units/{id}": {
+      "get": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "get__api_v1_storage_units_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "patch__api_v1_storage_units_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/units/{id}/specimens": {
+      "get": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "get__api_v1_storage_units_id_specimens",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/unlocated": {
+      "get": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "get__api_v1_storage_unlocated",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "storage:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/taxa": {
+      "get": {
+        "tags": [
+          "taxa"
+        ],
+        "operationId": "get__api_v1_taxa",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "taxon:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "taxa"
+        ],
+        "operationId": "post__api_v1_taxa",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "taxon:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/taxa/{id}": {
+      "get": {
+        "tags": [
+          "taxa"
+        ],
+        "operationId": "get__api_v1_taxa_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "taxon:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "taxa"
+        ],
+        "operationId": "patch__api_v1_taxa_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "taxon:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/taxa/{id}/external-link/gbif": {
+      "post": {
+        "tags": [
+          "taxa"
+        ],
+        "operationId": "post__api_v1_taxa_id_external_link_gbif",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "taxon:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/taxa/{id}/synonyms": {
+      "post": {
+        "tags": [
+          "taxa"
+        ],
+        "operationId": "post__api_v1_taxa_id_synonyms",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "taxon:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/taxa/external/gbif/match": {
+      "get": {
+        "tags": [
+          "taxa"
+        ],
+        "operationId": "get__api_v1_taxa_external_gbif_match",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "taxon:manage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/taxa/ranks": {
+      "get": {
+        "tags": [
+          "taxa"
+        ],
+        "operationId": "get__api_v1_taxa_ranks",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "taxon:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "operationId": "get__api_v1_users",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "user:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "operationId": "post__api_v1_users",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "user:create"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "operationId": "get__api_v1_users_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "user:read"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "users"
+        ],
+        "operationId": "patch__api_v1_users_id_",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "user:update"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/roles": {
+      "put": {
+        "tags": [
+          "users"
+        ],
+        "operationId": "put__api_v1_users_id_roles",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permissions": [
+          "role:assign"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Success. Body shape is defined by the route handler and its Zod schema."
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {}
+              },
+              "requestId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

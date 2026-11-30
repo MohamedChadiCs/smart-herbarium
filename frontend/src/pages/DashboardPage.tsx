@@ -1,0 +1,216 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertTriangle,
+  Archive,
+  CheckSquare,
+  FileSpreadsheet,
+  FolderKanban,
+  Leaf,
+  MapPin,
+  QrCode,
+} from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
+import { api } from '../api/client';
+import { Badge, ErrorBanner, PageHeader, Spinner, StatCard } from '../components/Ui';
+
+interface OverviewData {
+  empty: boolean;
+  specimens: {
+    total: number;
+    active: number;
+    archived: number;
+    awaitingIdentification: number;
+    awaitingVerification: number;
+    onLoan: number;
+    missing: number;
+    unlocated: number;
+    needingConservation: number;
+    inspectionDue: number;
+  };
+  loans: {
+    byStatus: Record<string, number>;
+    overdue: number;
+  };
+  storage: {
+    units: number;
+    totalCapacity: number | null;
+    occupiedInCappedUnits: number;
+    utilizationPercent: number | null;
+  };
+}
+
+export function DashboardPage() {
+  const { user, hasPermission } = useAuth();
+  const [overview, setOverview] = useState<OverviewData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  useEffect(() => {
+    if (!hasPermission('analytics:read')) return;
+    let active = true;
+    setLoading(true);
+    api
+      .get<{ data: OverviewData }>('/analytics/overview')
+      .then((res) => {
+        if (active) setOverview(res.data);
+      })
+      .catch((err) => {
+        if (active) setError(err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [hasPermission]);
+
+  return (
+    <div className="stack">
+      <PageHeader
+        title={`Welcome, ${user?.fullName ?? 'Researcher'}`}
+        subtitle="Smart Herbarium collection overview and operational shortcuts"
+        actions={
+          <div className="row">
+            {hasPermission('specimen:create') && (
+              <Link to="/specimens/new" className="btn btn-primary">
+                <Leaf size={15} /> Register specimen
+              </Link>
+            )}
+            {hasPermission('specimen:read') && (
+              <Link to="/scan" className="btn btn-secondary">
+                <QrCode size={15} /> Scan code
+              </Link>
+            )}
+          </div>
+        }
+      />
+
+      <ErrorBanner error={error} onDismiss={() => setError(null)} />
+
+      {hasPermission('analytics:read') ? (
+        loading ? (
+          <Spinner />
+        ) : overview ? (
+          <>
+            <div className="grid grid-4">
+              <StatCard
+                label="Active Specimens"
+                value={overview.specimens.active}
+                hint={`${overview.specimens.total} total (${overview.specimens.archived} archived)`}
+                icon={<Leaf size={18} />}
+              />
+              <StatCard
+                label="Awaiting Verification"
+                value={overview.specimens.awaitingVerification}
+                hint={`${overview.specimens.awaitingIdentification} unidentified`}
+                icon={<CheckSquare size={18} />}
+              />
+              <StatCard
+                label="Loans & Overdue"
+                value={overview.specimens.onLoan}
+                hint={
+                  overview.loans.overdue > 0
+                    ? `${overview.loans.overdue} overdue loan(s)`
+                    : 'No overdue loans'
+                }
+                icon={<FileSpreadsheet size={18} />}
+              />
+              <StatCard
+                label="Conservation Attention"
+                value={overview.specimens.needingConservation}
+                hint={`${overview.specimens.inspectionDue} inspection(s) due`}
+                icon={<AlertTriangle size={18} />}
+              />
+            </div>
+
+            <div className="grid grid-2">
+              <div className="card">
+                <div className="card-header">
+                  <h3 className="card-title">Collection Health</h3>
+                </div>
+                <div className="card-body stack">
+                  <div className="row-between">
+                    <span>Unlocated specimens (in collection)</span>
+                    <Badge tone={overview.specimens.unlocated > 0 ? 'amber' : 'green'}>
+                      {overview.specimens.unlocated}
+                    </Badge>
+                  </div>
+                  <div className="row-between">
+                    <span>Missing specimens</span>
+                    <Badge tone={overview.specimens.missing > 0 ? 'red' : 'green'}>
+                      {overview.specimens.missing}
+                    </Badge>
+                  </div>
+                  <div className="row-between">
+                    <span>Active storage units</span>
+                    <span className="mono">{overview.storage.units}</span>
+                  </div>
+                  <div className="row-between">
+                    <span>Capped storage utilization</span>
+                    <span className="mono">
+                      {overview.storage.utilizationPercent !== null
+                        ? `${overview.storage.utilizationPercent}% (${overview.storage.occupiedInCappedUnits}/${overview.storage.totalCapacity})`
+                        : 'Uncapped'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="card">
+                <div className="card-header">
+                  <h3 className="card-title">Loan Pipeline</h3>
+                </div>
+                <div className="card-body stack">
+                  {Object.keys(overview.loans.byStatus).length === 0 ? (
+                    <span className="muted text-sm">No loans recorded yet.</span>
+                  ) : (
+                    Object.entries(overview.loans.byStatus).map(([status, count]) => (
+                      <div className="row-between" key={status}>
+                        <span style={{ textTransform: 'capitalize' }}>{status}</span>
+                        <Badge tone={status === 'dispatched' && overview.loans.overdue > 0 ? 'amber' : 'slate'}>
+                          {count}
+                        </Badge>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : null
+      ) : null}
+
+      <div className="card">
+        <div className="card-header">
+          <h3 className="card-title">Quick Workspace Shortcuts</h3>
+        </div>
+        <div className="card-body">
+          <div className="grid grid-4">
+            {hasPermission('specimen:read') && (
+              <Link to="/specimens" className="btn btn-secondary">
+                <Leaf size={15} /> Browse Specimens
+              </Link>
+            )}
+            {hasPermission('gis:read') && (
+              <Link to="/map" className="btn btn-secondary">
+                <MapPin size={15} /> Distribution Map
+              </Link>
+            )}
+            {hasPermission('storage:read') && (
+              <Link to="/storage" className="btn btn-secondary">
+                <Archive size={15} /> Storage Hierarchy
+              </Link>
+            )}
+            {hasPermission('project:read') && (
+              <Link to="/projects" className="btn btn-secondary">
+                <FolderKanban size={15} /> Research Projects
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

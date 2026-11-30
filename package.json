@@ -1,0 +1,17 @@
+{
+  "name": "smart-herbarium",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Smart Herbarium - botanical collection management and research platform",
+  "workspaces": ["shared", "backend", "frontend"],
+  "scripts": {
+    "dev:api": "npm run dev -w backend",
+    "dev:web": "npm run dev -w frontend",
+    "build:web": "npm run build -w frontend",
+    "migrate": "npm run migrate:up -w backend",
+    "seed": "npm run seed -w backend",
+    "test": "npm run test -w backend",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w backend && npm run typecheck -w frontend"
+  },
+  "engines": { "node": ">=20" }
+}
