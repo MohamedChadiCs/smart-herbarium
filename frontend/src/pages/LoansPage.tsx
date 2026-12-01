@@ -4,17 +4,25 @@ import { api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Badge, EmptyState, ErrorBanner, Modal, PageHeader, Pagination, Spinner } from '../components/Ui';
 
+interface LoanItem {
+  specimenId: string;
+  accessionCode: string;
+  commonName: string | null;
+  status: string;
+  conditionOut: string | null;
+  conditionIn: string | null;
+}
+
 interface LoanRow {
   id: string;
-  referenceNumber?: string;
   status: string;
   purpose: string;
+  borrower: string | null;
   borrowerInstitution: string | null;
-  requestedBy?: string | null;
   dueOn: string | null;
-  overdue?: boolean;
-  itemCount?: number;
-  createdAt: string;
+  overdue: boolean;
+  items: LoanItem[];
+  requestedAt: string;
 }
 
 export function LoansPage() {
@@ -137,7 +145,12 @@ export function LoansPage() {
                   <tr key={l.id}>
                     <td>
                       <div style={{ fontWeight: 500 }}>{l.purpose}</div>
-                      <div className="text-sm muted">{l.requestedBy ?? '—'} · {l.itemCount ?? '?'} item(s)</div>
+                      <div className="text-sm muted">
+                        {l.borrower ?? '—'} · {l.items.length} item(s)
+                        {l.items.length > 0 && (
+                          <span className="mono"> ({l.items.map((i) => i.accessionCode).join(', ')})</span>
+                        )}
+                      </div>
                     </td>
                     <td>{l.borrowerInstitution ?? 'Internal'}</td>
                     <td className="mono text-sm">{l.dueOn ?? '—'}</td>

@@ -82,7 +82,7 @@ interface IdentificationRow {
   scientificName: string;
   status: string;
   isCurrent: boolean;
-  proposedBy: string | null;
+  identifiedBy: { id: string; name: string } | null;
   reviewedBy: string | null;
   evidence: string | null;
   comments: string | null;
@@ -100,7 +100,17 @@ interface StorageUnit {
   id: string;
   code: string;
   name: string | null;
-  typeName?: string;
+  type: string;
+}
+
+interface MovementRow {
+  id: string;
+  kind: string;
+  reason: string | null;
+  from: string | null;
+  to: string | null;
+  by: string | null;
+  at: string;
 }
 
 export function SpecimenDetailPage() {
@@ -110,7 +120,7 @@ export function SpecimenDetailPage() {
 
   const [spec, setSpec] = useState<SpecimenDetail | null>(null);
   const [ids, setIds] = useState<IdentificationRow[]>([]);
-  const [movements, setMovements] = useState<{ id: string; toCode?: string; reason?: string | null; movedAt?: string; actor?: string }[]>([]);
+  const [movements, setMovements] = useState<MovementRow[]>([]);
   const [history, setHistory] = useState<{ id: string; action: string; actor: string | null; at: string }[]>([]);
   const [taxa, setTaxa] = useState<Taxon[]>([]);
   const [units, setUnits] = useState<StorageUnit[]>([]);
@@ -558,7 +568,7 @@ export function SpecimenDetailPage() {
                           {row.status}
                         </Badge>
                       </td>
-                      <td>{row.proposedBy ?? '—'}</td>
+                      <td>{row.identifiedBy?.name ?? '—'}</td>
                       <td>{row.reviewedBy ?? '—'}</td>
                       <td>
                         {row.status === 'proposed' && hasPermission('identification:review') && (
@@ -691,16 +701,22 @@ export function SpecimenDetailPage() {
           <div className="card">
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th>Unit</th><th>Reason</th><th>Moved By</th><th>At</th></tr></thead>
+                <thead><tr><th>Event</th><th>From</th><th>To</th><th>Reason</th><th>Moved By</th><th>At</th></tr></thead>
                 <tbody>
-                  {movements.map((m) => (
-                    <tr key={m.id}>
-                      <td className="mono">{m.toCode ?? '—'}</td>
-                      <td>{m.reason ?? '—'}</td>
-                      <td>{m.actor ?? '—'}</td>
-                      <td className="text-sm muted">{m.movedAt ? new Date(m.movedAt).toLocaleString() : '—'}</td>
-                    </tr>
-                  ))}
+                  {movements.length === 0 ? (
+                    <tr><td colSpan={6} className="muted text-sm">No storage movements recorded yet.</td></tr>
+                  ) : (
+                    movements.map((m) => (
+                      <tr key={m.id}>
+                        <td><Badge tone="slate">{m.kind.replace(/_/g, ' ')}</Badge></td>
+                        <td className="mono">{m.from ?? '—'}</td>
+                        <td className="mono">{m.to ?? '—'}</td>
+                        <td>{m.reason ?? '—'}</td>
+                        <td>{m.by ?? '—'}</td>
+                        <td className="text-sm muted">{m.at ? new Date(m.at).toLocaleString() : '—'}</td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

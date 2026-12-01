@@ -9,7 +9,8 @@ interface QueueRow {
   specimenId: string;
   accessionCode: string;
   scientificName: string;
-  proposedBy: string | null;
+  identifiedBy: { id: string; name: string } | null;
+  identifiedOn: string | null;
   evidence: string | null;
   createdAt: string;
 }
@@ -93,7 +94,7 @@ export function IdentificationsQueuePage() {
                       </Link>
                     </td>
                     <td className="serif italic">{r.scientificName}</td>
-                    <td>{r.proposedBy ?? '—'}</td>
+                    <td>{r.identifiedBy?.name ?? '—'}</td>
                     <td className="text-sm">{r.evidence ?? '—'}</td>
                     <td>
                       <div className="row">

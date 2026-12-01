@@ -19,11 +19,11 @@ export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [tab, setTab] = useState<'overview' | 'members' | 'milestones' | 'notes' | 'publications' | 'specimens'>('overview');
   const [project, setProject] = useState<ProjectDetail | null>(null);
-  const [members, setMembers] = useState<{ userId: string; fullName: string; role: string; status: string }[]>([]);
+  const [members, setMembers] = useState<{ userId: string; name: string; role: string; status: string; responsibilities: string | null }[]>([]);
   const [milestones, setMilestones] = useState<{ id: string; title: string; dueOn: string | null; completed: boolean }[]>([]);
-  const [notes, setNotes] = useState<{ id: string; body: string; authorName?: string; createdAt: string }[]>([]);
+  const [notes, setNotes] = useState<{ id: string; body: string; author: string; createdAt: string }[]>([]);
   const [pubs, setPubs] = useState<{ id: string; title: string; authors: string; year: number; doi: string | null }[]>([]);
-  const [specimens, setSpecimens] = useState<{ specimenId: string; accessionCode: string; scientificName: string | null }[]>([]);
+  const [specimens, setSpecimens] = useState<{ specimenId: string; accessionCode: string | null; commonName: string | null; note: string | null; restricted: boolean }[]>([]);
 
   const [newMilestone, setNewMilestone] = useState('');
   const [newNote, setNewNote] = useState('');
@@ -128,12 +128,13 @@ export function ProjectDetailPage() {
         <div className="card">
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+              <thead><tr><th>Name</th><th>Role</th><th>Responsibilities</th><th>Status</th></tr></thead>
               <tbody>
                 {members.map((m) => (
                   <tr key={m.userId}>
-                    <td>{m.fullName}</td>
+                    <td>{m.name}</td>
                     <td><Badge tone="blue">{m.role}</Badge></td>
+                    <td className="text-sm muted">{m.responsibilities ?? '—'}</td>
                     <td><Badge tone={m.status === 'active' ? 'green' : 'amber'}>{m.status}</Badge></td>
                   </tr>
                 ))}
@@ -173,7 +174,7 @@ export function ProjectDetailPage() {
           </form>
           {notes.map((n) => (
             <div className="card card-body" key={n.id}>
-              <div className="text-sm muted">{n.authorName ?? 'Member'} · {new Date(n.createdAt).toLocaleString()}</div>
+              <div className="text-sm muted">{n.author} · {new Date(n.createdAt).toLocaleString()}</div>
               <div style={{ marginTop: 6 }}>{n.body}</div>
             </div>
           ))}
@@ -204,12 +205,19 @@ export function ProjectDetailPage() {
         <div className="card">
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Accession</th><th>Scientific Name</th></tr></thead>
+              <thead><tr><th>Accession</th><th>Common Name</th><th>Note</th></tr></thead>
               <tbody>
                 {specimens.map((s) => (
                   <tr key={s.specimenId}>
-                    <td><Link to={`/specimens/${s.specimenId}`} className="mono">{s.accessionCode}</Link></td>
-                    <td className="serif italic">{s.scientificName ?? 'Unidentified'}</td>
+                    <td>
+                      {s.restricted || !s.accessionCode ? (
+                        <span className="muted">Restricted specimen</span>
+                      ) : (
+                        <Link to={`/specimens/${s.specimenId}`} className="mono">{s.accessionCode}</Link>
+                      )}
+                    </td>
+                    <td>{s.commonName ?? '—'}</td>
+                    <td className="text-sm muted">{s.note ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>

@@ -8,12 +8,13 @@ import { Badge, EmptyState, ErrorBanner, Modal, PageHeader, Pagination, Spinner 
 interface ObservationRow {
   id: string;
   specimenId: string;
-  accessionCode?: string;
-  categoryName?: string;
+  accessionCode: string;
+  category: { code: string; name: string };
   description: string;
   verificationStatus: string;
   observedOn: string | null;
-  authorName?: string;
+  author: string;
+  reviewer: string | null;
 }
 
 interface Category {
@@ -106,12 +107,16 @@ export function ObservationsPage() {
         <div className="card">
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Specimen</th><th>Category</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Specimen</th><th>Category</th><th>Author / Date</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>
                 {rows.map((o) => (
                   <tr key={o.id}>
-                    <td><Link to={`/specimens/${o.specimenId}`} className="mono">{o.accessionCode ?? o.specimenId.slice(0, 8)}</Link></td>
-                    <td><Badge tone="slate">{o.categoryName ?? 'Observation'}</Badge></td>
+                    <td><Link to={`/specimens/${o.specimenId}`} className="mono">{o.accessionCode}</Link></td>
+                    <td><Badge tone="slate">{o.category.name}</Badge></td>
+                    <td>
+                      <div>{o.author}</div>
+                      <div className="mono text-sm muted">{o.observedOn ?? '—'}</div>
+                    </td>
                     <td className="text-sm">{o.description}</td>
                     <td>
                       <Badge tone={o.verificationStatus === 'verified' ? 'green' : o.verificationStatus === 'rejected' ? 'red' : 'amber'}>

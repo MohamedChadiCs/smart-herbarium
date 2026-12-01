@@ -14,23 +14,25 @@ interface Herbarium {
 interface StorageType {
   id: string;
   name: string;
-  level_order: number;
+  levelOrder: number;
 }
 
 interface StorageUnit {
   id: string;
   code: string;
   name: string | null;
-  type_name?: string;
+  type: string;
+  levelOrder: number;
   capacity: number | null;
-  occupied?: number;
-  is_active: boolean;
+  occupied: number;
+  isActive: boolean;
 }
 
 interface UnlocatedSpecimen {
   id: string;
   accessionCode: string;
-  scientificName: string | null;
+  commonName: string | null;
+  availability: string;
 }
 
 export function StoragePage() {
@@ -173,9 +175,9 @@ export function StoragePage() {
                     <tr key={u.id}>
                       <td className="mono" style={{ fontWeight: 600 }}>{u.code}</td>
                       <td>{u.name ?? '—'}</td>
-                      <td>{u.type_name ?? '—'}</td>
-                      <td className="mono">{u.capacity !== null ? `${u.occupied ?? 0} / ${u.capacity}` : 'Uncapped'}</td>
-                      <td><Badge tone={u.is_active ? 'green' : 'slate'}>{u.is_active ? 'active' : 'inactive'}</Badge></td>
+                      <td>{u.type}</td>
+                      <td className="mono">{u.capacity !== null ? `${u.occupied} / ${u.capacity}` : `${u.occupied} (Uncapped)`}</td>
+                      <td><Badge tone={u.isActive ? 'green' : 'slate'}>{u.isActive ? 'active' : 'inactive'}</Badge></td>
                     </tr>
                   ))}
                 </tbody>
@@ -193,12 +195,13 @@ export function StoragePage() {
           <div className="card">
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th>Accession</th><th>Scientific Name</th></tr></thead>
+                <thead><tr><th>Accession</th><th>Common Name</th><th>Availability</th></tr></thead>
                 <tbody>
                   {unlocated.map((s) => (
                     <tr key={s.id}>
                       <td><Link to={`/specimens/${s.id}`} className="mono">{s.accessionCode}</Link></td>
-                      <td className="serif italic">{s.scientificName ?? 'Unidentified'}</td>
+                      <td>{s.commonName ?? '—'}</td>
+                      <td><Badge tone={s.availability === 'in_collection' ? 'green' : 'red'}>{s.availability.replace('_', ' ')}</Badge></td>
                     </tr>
                   ))}
                 </tbody>

@@ -12,8 +12,8 @@ interface ProjectRow {
   domain: string | null;
   status: string;
   visibility: string;
-  myRole?: string | null;
-  createdAt: string;
+  owner: string;
+  myMembership: { role: string; status: string } | null;
 }
 
 export function ProjectsPage() {
@@ -115,7 +115,14 @@ export function ProjectsPage() {
                     <Badge tone="slate">{p.visibility}</Badge>
                   </div>
                   <div style={{ fontWeight: 600, fontSize: 16 }}>{p.title}</div>
-                  <div className="text-sm muted">{p.domain ?? 'General Botany'}</div>
+                  <div className="text-sm muted">
+                    {p.domain ?? 'General Botany'} · Owner: {p.owner}
+                  </div>
+                  {p.myMembership && (
+                    <div>
+                      <Badge tone="blue">{p.myMembership.role} ({p.myMembership.status})</Badge>
+                    </div>
+                  )}
                 </div>
               </div>
             </Link>

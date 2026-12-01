@@ -7,8 +7,8 @@ import { Badge, ErrorBanner, PageHeader } from '../components/Ui';
 interface ScanResult {
   specimenId: string;
   accessionCode: string;
-  scheme: string;
-  scientificName: string | null;
+  codeStatus: string;
+  recordStatus: string;
 }
 
 export function ScanPage() {
@@ -71,14 +71,12 @@ export function ScanPage() {
         <div className="card" style={{ maxWidth: 640 }}>
           <div className="card-header">
             <h3 className="card-title mono">{result.accessionCode}</h3>
-            <Badge tone="green">{result.scheme}</Badge>
+            <Badge tone={result.codeStatus === 'active' ? 'green' : 'amber'}>{result.codeStatus}</Badge>
           </div>
           <div className="card-body row-between">
             <div>
-              <div className="stat-label">Current Taxon</div>
-              <div className="serif italic" style={{ fontSize: 17 }}>
-                {result.scientificName ?? 'Unidentified'}
-              </div>
+              <div className="stat-label">Record Status</div>
+              <Badge tone={result.recordStatus === 'active' ? 'green' : 'slate'}>{result.recordStatus}</Badge>
             </div>
             <Link to={`/specimens/${result.specimenId}`} className="btn btn-primary">
               Open Specimen →

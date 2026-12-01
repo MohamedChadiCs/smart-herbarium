@@ -4,21 +4,30 @@ import { Layers, RefreshCw } from 'lucide-react';
 import { api } from '../api/client';
 import { ErrorBanner, PageHeader, Spinner } from '../components/Ui';
 
-interface GisPoint {
-  kind: 'point' | 'cluster';
-  id?: string;
-  accessionCode?: string;
-  scientificName?: string | null;
+interface GisPointItem {
+  specimenId: string;
+  accessionCode: string;
+  scientificName: string | null;
   latitude: number;
   longitude: number;
-  count?: number;
-  precision?: string;
+  precision: string;
 }
+
+interface GisClusterItem {
+  count: number;
+  latitude: number;
+  longitude: number;
+  sampleSpecimenId: string;
+}
+
+type GisResponse =
+  | { mode: 'points'; total: number; truncated: boolean; points: GisPointItem[] }
+  | { mode: 'clusters'; total: number; truncated: boolean; clusters: GisClusterItem[] };
 
 interface RegionRow {
   region: string;
   specimens: number;
-  species: number;
+  speciesRichness: number;
 }
 
 export function MapPage() {
@@ -54,7 +63,7 @@ export function MapPage() {
     try {
       const zoom = mapRef.current?.getZoom() ?? 6;
       const [ptsRes, regRes] = await Promise.all([
-        api.get<{ data: { items?: GisPoint[] } | GisPoint[] }>('/gis/specimens', {
+        api.get<{ data: GisResponse }>('/gis/specimens', {
           zoom,
           mode,
           region: regionFilter.trim() || undefined,
@@ -63,29 +72,43 @@ export function MapPage() {
           region: regionFilter.trim() || undefined,
         }),
       ]);
-      const items = Array.isArray(ptsRes.data) ? ptsRes.data : ptsRes.data?.items ?? [];
+      const payload = ptsRes.data;
       setRegions(regRes.data);
 
       const group = layerRef.current;
       if (group) {
         group.clearLayers();
         const bounds: [number, number][] = [];
-        for (const pt of items) {
-          if (typeof pt.latitude !== 'number' || typeof pt.longitude !== 'number') continue;
-          bounds.push([pt.latitude, pt.longitude]);
-          const isCluster = pt.kind === 'cluster' || (pt.count && pt.count > 1);
-          const marker = L.circleMarker([pt.latitude, pt.longitude], {
-            radius: isCluster ? Math.min(24, 8 + Math.sqrt(pt.count ?? 1) * 3) : 6,
-            color: '#1b4332',
-            fillColor: isCluster ? '#52b788' : '#2d6a4f',
-            fillOpacity: 0.78,
-            weight: 1.5,
-          });
-          const label = isCluster
-            ? `Cluster: ${pt.count} specimens`
-            : `<strong>${pt.accessionCode ?? 'Specimen'}</strong><br/><em>${pt.scientificName ?? 'Unidentified'}</em>`;
-          marker.bindPopup(label);
-          marker.addTo(group);
+        if (payload.mode === 'points') {
+          for (const pt of payload.points) {
+            if (typeof pt.latitude !== 'number' || typeof pt.longitude !== 'number') continue;
+            bounds.push([pt.latitude, pt.longitude]);
+            const marker = L.circleMarker([pt.latitude, pt.longitude], {
+              radius: 6,
+              color: '#1b4332',
+              fillColor: '#2d6a4f',
+              fillOpacity: 0.78,
+              weight: 1.5,
+            });
+            marker.bindPopup(
+              `<strong>${pt.accessionCode}</strong><br/><em>${pt.scientificName ?? 'Unidentified'}</em><br/><small>${pt.precision}</small>`,
+            );
+            marker.addTo(group);
+          }
+        } else {
+          for (const cl of payload.clusters) {
+            if (typeof cl.latitude !== 'number' || typeof cl.longitude !== 'number') continue;
+            bounds.push([cl.latitude, cl.longitude]);
+            const marker = L.circleMarker([cl.latitude, cl.longitude], {
+              radius: Math.min(24, 8 + Math.sqrt(cl.count) * 3),
+              color: '#1b4332',
+              fillColor: '#52b788',
+              fillOpacity: 0.78,
+              weight: 1.5,
+            });
+            marker.bindPopup(`Cluster: <strong>${cl.count}</strong> specimen(s)`);
+            marker.addTo(group);
+          }
         }
         if (bounds.length > 0 && mapRef.current) {
           mapRef.current.fitBounds(bounds, { padding: [30, 30], maxZoom: 11 });
@@ -149,7 +172,7 @@ export function MapPage() {
                 {regions.slice(0, 15).map((r) => (
                   <div className="row-between text-sm" key={r.region}>
                     <span>{r.region}</span>
-                    <span className="mono muted">{r.specimens} ({r.species} spp.)</span>
+                    <span className="mono muted">{r.specimens} ({r.speciesRichness} spp.)</span>
                   </div>
                 ))}
               </div>

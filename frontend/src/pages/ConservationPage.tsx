@@ -10,7 +10,8 @@ interface AlertRow {
   type: string;
   specimenId: string;
   accessionCode: string;
-  detail?: string;
+  condition: string | null;
+  lastInspectionDate: string | null;
 }
 
 export function ConservationPage() {
@@ -88,17 +89,18 @@ export function ConservationPage() {
         <div className="card">
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Alert Type</th><th>Specimen</th><th>Details</th></tr></thead>
+              <thead><tr><th>Alert Type</th><th>Specimen</th><th>Condition</th><th>Last Inspection</th></tr></thead>
               <tbody>
                 {alerts.map((a, idx) => (
                   <tr key={`${a.specimenId}-${idx}`}>
                     <td>
                       <Badge tone="amber">
-                        <AlertTriangle size={12} /> {a.type}
+                        <AlertTriangle size={12} /> {a.type.replace(/_/g, ' ')}
                       </Badge>
                     </td>
                     <td><Link to={`/specimens/${a.specimenId}`} className="mono">{a.accessionCode}</Link></td>
-                    <td className="text-sm">{a.detail ?? '—'}</td>
+                    <td>{a.condition ? <Badge tone={a.condition === 'critical' || a.condition === 'poor' ? 'red' : 'slate'}>{a.condition}</Badge> : '—'}</td>
+                    <td className="mono text-sm muted">{a.lastInspectionDate ?? 'Never'}</td>
                   </tr>
                 ))}
               </tbody>
