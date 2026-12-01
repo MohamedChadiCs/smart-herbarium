@@ -226,11 +226,12 @@ export async function listSpecimens(actor: AuthContext, q: ListQuery) {
   const base = listBase(actor, q);
   const total = await base.select((eb) => eb.fn.countAll<string>().as('n')).executeTakeFirstOrThrow();
   const rows = await base.select(['s.id', 's.accession_code', 's.common_name', 's.visibility', 's.record_status', 's.availability', 's.physical_condition', 's.herbarium_id', 'h.name as herbarium',
-    't.scientific_name', 'f.scientific_name as family', 'ce.event_date', 'ce.region', 'ce.locality'])
+    't.scientific_name', 'f.scientific_name as family', 'ce.event_date', 'ce.region', 'ce.locality',
+    sql<string | null>`(SELECT sf.file_id::text FROM specimen_files sf JOIN files f2 ON f2.id = sf.file_id WHERE sf.specimen_id = s.id AND sf.role IN ('main_photo','additional_photo') AND f2.mime_type LIKE 'image/%' ORDER BY (sf.role = 'main_photo') DESC, f2.created_at ASC LIMIT 1)`.as('main_photo_id')])
     .orderBy(SORTS[q.sort] ?? SORTS.accession!, (ob) => (q.order === 'asc' ? ob.asc().nullsLast() : ob.desc().nullsLast())).orderBy('s.id')
     .limit(q.pageSize).offset(offsetOf(q)).execute();
   return {
-    data: rows.map((r) => ({ id: r.id, accessionCode: r.accession_code, scientificName: r.scientific_name, family: r.family, commonName: r.common_name, herbarium: r.herbarium, collectionDate: r.event_date, region: r.region, locality: r.locality, visibility: r.visibility, recordStatus: r.record_status, availability: r.availability, physicalCondition: r.physical_condition })),
+    data: rows.map((r) => ({ id: r.id, accessionCode: r.accession_code, scientificName: r.scientific_name, family: r.family, commonName: r.common_name, herbarium: r.herbarium, collectionDate: r.event_date, region: r.region, locality: r.locality, visibility: r.visibility, recordStatus: r.record_status, availability: r.availability, physicalCondition: r.physical_condition, mainPhotoId: r.main_photo_id })),
     meta: pageMeta(q, Number(total.n)),
   };
 }

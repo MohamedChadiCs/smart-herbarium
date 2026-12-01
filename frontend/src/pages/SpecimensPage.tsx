@@ -4,7 +4,7 @@ import { Download, Plus, Printer, Search } from 'lucide-react';
 import { VISIBILITIES } from '@herbarium/shared';
 import { api, triggerDownload } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
-import { Badge, EmptyState, ErrorBanner, PageHeader, Pagination, Spinner } from '../components/Ui';
+import { AuthImage, Badge, EmptyState, ErrorBanner, PageHeader, Pagination, Spinner } from '../components/Ui';
 
 interface SpecimenRow {
   id: string;
@@ -20,6 +20,7 @@ interface SpecimenRow {
   recordStatus: string;
   availability: string;
   physicalCondition: string | null;
+  mainPhotoId: string | null;
 }
 
 export function SpecimensPage() {
@@ -245,6 +246,7 @@ export function SpecimensPage() {
               <thead>
                 <tr>
                   {hasPermission('label:print') && <th style={{ width: 34 }} />}
+                  <th style={{ width: 58 }}>Photo</th>
                   <th>Accession</th>
                   <th>Scientific Name</th>
                   <th>Family</th>
@@ -266,6 +268,33 @@ export function SpecimensPage() {
                         />
                       </td>
                     )}
+                    <td>
+                      <Link to={`/specimens/${r.id}`}>
+                        {r.mainPhotoId ? (
+                          <AuthImage
+                            path={`/files/${r.mainPhotoId}`}
+                            alt={r.scientificName ?? r.accessionCode}
+                            style={{ width: 42, height: 42, objectFit: 'cover', borderRadius: 6, border: '1px solid var(--border)', display: 'block' }}
+                          />
+                        ) : (
+                          <div
+                            style={{
+                              width: 42,
+                              height: 42,
+                              borderRadius: 6,
+                              border: '1px dashed var(--border-strong)',
+                              background: 'var(--bg-page)',
+                              display: 'grid',
+                              placeItems: 'center',
+                              fontSize: 10,
+                            }}
+                            className="muted"
+                          >
+                            —
+                          </div>
+                        )}
+                      </Link>
+                    </td>
                     <td>
                       <Link to={`/specimens/${r.id}`} className="mono" style={{ fontWeight: 600 }}>
                         {r.accessionCode}

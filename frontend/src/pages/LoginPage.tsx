@@ -1,8 +1,20 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Leaf, Lock, Mail } from 'lucide-react';
+import { Leaf, Lock, Mail, Shield } from 'lucide-react';
+import { ROLE_LABELS, type RoleCode } from '@herbarium/shared';
 import { useAuth } from '../auth/AuthContext';
-import { ErrorBanner } from '../components/Ui';
+import { Badge, ErrorBanner } from '../components/Ui';
+
+const DEV_ACCOUNTS: { role: RoleCode; email: string; password: string }[] = import.meta.env.DEV
+  ? [
+      { role: 'system_admin', email: 'admin@example.org', password: 'HerbariumAdmin2026!' },
+      { role: 'director', email: 'director@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'botanist', email: 'botanist@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'researcher', email: 'researcher@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'technician', email: 'technician@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'student', email: 'student@demo.example', password: 'HerbariumDemo2026!' },
+    ]
+  : [];
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -15,18 +27,28 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const performLogin = async (targetEmail: string, targetPassword: string) => {
     setError(null);
     setSubmitting(true);
     try {
-      await login(email, password);
+      await login(targetEmail, targetPassword);
       navigate(from, { replace: true });
     } catch (err) {
       setError(err);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performLogin(email, password);
+  };
+
+  const handleDevLogin = async (acc: (typeof DEV_ACCOUNTS)[number]) => {
+    setEmail(acc.email);
+    setPassword(acc.password);
+    await performLogin(acc.email, acc.password);
   };
 
   return (
@@ -40,7 +62,7 @@ export function LoginPage() {
           'radial-gradient(circle at top left, #d8f3dc 0%, #f6f5f0 48%, #ebe8de 100%)',
       }}
     >
-      <div className="card" style={{ width: '100%', maxWidth: 420, boxShadow: 'var(--shadow-md)' }}>
+      <div className="card" style={{ width: '100%', maxWidth: 480, boxShadow: 'var(--shadow-md)' }}>
         <div className="card-body" style={{ padding: 28 }}>
           <div className="row" style={{ marginBottom: 18 }}>
             <div className="sidebar-brand-icon" style={{ width: 42, height: 42 }}>
@@ -93,6 +115,38 @@ export function LoginPage() {
               {submitting ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
+
+          {import.meta.env.DEV && DEV_ACCOUNTS.length > 0 && (
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+              <div className="row-between" style={{ marginBottom: 10 }}>
+                <span className="row text-sm" style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
+                  <Shield size={14} /> Quick Role Sign-In
+                </span>
+                <Badge tone="amber">dev mode</Badge>
+              </div>
+              <div className="grid grid-2" style={{ gap: 8 }}>
+                {DEV_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.role}
+                    type="button"
+                    disabled={submitting}
+                    className="btn btn-secondary btn-sm"
+                    style={{
+                      flexDirection: 'column',
+                      alignItems: 'flex-start',
+                      gap: 2,
+                      padding: '8px 10px',
+                      textAlign: 'left',
+                    }}
+                    onClick={() => void handleDevLogin(acc)}
+                  >
+                    <span style={{ fontWeight: 600, fontSize: 12.5 }}>{ROLE_LABELS[acc.role]}</span>
+                    <span className="mono muted" style={{ fontSize: 11 }}>{acc.email}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="text-sm muted" style={{ marginTop: 18, textAlign: 'center' }}>
             Public QR specimen sheets are accessible directly via <span className="mono">/s/&lt;code&gt;</span> without signing in.

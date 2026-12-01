@@ -16,6 +16,7 @@ COPY backend/package.json ./backend/
 RUN npm ci --omit=dev && mkdir -p /data/storage && chown -R node:node /data
 COPY --from=build /app/backend/dist ./backend/dist
 COPY backend/migrations ./backend/migrations
+COPY backend/assets ./backend/assets
 USER node
 WORKDIR /app/backend
 EXPOSE 4000

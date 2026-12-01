@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { sql } from 'kysely';
 import type { RoleCode } from '@herbarium/shared';
 import { db, type Db } from './db';
@@ -6,6 +8,7 @@ import type { AuditCtx } from '../modules/audit/audit.service';
 import * as taxonomy from '../modules/taxonomy/taxonomy.service';
 import * as specimens from '../modules/specimens/specimens.service';
 import * as identifications from '../modules/identifications/identifications.service';
+import * as files from '../modules/files/files.service';
 
 /**
  * DEMONSTRATION DATA. Names are real botanical taxa, but every specimen record, locality,
@@ -54,11 +57,49 @@ export async function actorFor(exec: Db, email: string): Promise<AuthContext> {
 }
 export const ctxOf = (a: AuthContext): AuditCtx => ({ actorId: a.userId, ip: null, requestId: 'seed' });
 
-export async function seedDemoSpecimens(count = 32): Promise<{ created: number; skipped: boolean }> {
-  const already = await db.selectFrom('specimens').select('id').where('description', 'like', `%${MARK}%`).limit(1).executeTakeFirst();
-  if (already) return { created: 0, skipped: true };
+function resolveDemoImage(species: string): { buffer: Buffer; originalname: string } | null {
+  const filename = `${species.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+  const candidates = [
+    path.resolve(process.cwd(), 'assets/demo-specimens', filename),
+    path.resolve(process.cwd(), 'backend/assets/demo-specimens', filename),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return { buffer: fs.readFileSync(p), originalname: filename };
+  }
+  return null;
+}
 
+async function attachPhotoIfPresent(specimenId: string, species: string, common: string, tech: AuthContext) {
+  const img = resolveDemoImage(species);
+  if (!img) return;
+  await files.upload(
+    specimenId,
+    img,
+    { role: 'main_photo', caption: `${species} (${common}) — demonstration specimen photograph` },
+    tech,
+    ctxOf(tech),
+  );
+}
+
+export async function seedDemoSpecimens(count = 32): Promise<{ created: number; skipped: boolean }> {
   const tech = await actorFor(db, 'technician@demo.example');
+  const already = await db.selectFrom('specimens').select('id').where('description', 'like', `%${MARK}%`).limit(1).executeTakeFirst();
+  if (already) {
+    // Backfill relevant photos onto existing demo specimens that do not yet have any files.
+    const missing = await db
+      .selectFrom('specimens as s')
+      .select(['s.id', 's.common_name'])
+      .where('s.description', 'like', `%${MARK}%`)
+      .where('s.record_status', '=', 'active')
+      .where((eb) => eb.not(eb.exists(eb.selectFrom('specimen_files as sf').select('sf.file_id').whereRef('sf.specimen_id', '=', 's.id'))))
+      .execute();
+    for (const row of missing) {
+      const t = TAXA.find((x) => x.common === row.common_name);
+      if (t) await attachPhotoIfPresent(row.id, t.species, t.common, tech);
+    }
+    return { created: 0, skipped: true };
+  }
+
   const bot = await actorFor(db, 'botanist@demo.example');
   const bot2 = await actorFor(db, 'botanist2@demo.example');
   const herbariumId = tech.herbariumIds[0]!;
@@ -100,6 +141,8 @@ export async function seedDemoSpecimens(count = 32): Promise<{ created: number; 
       initialTaxonId: firstTaxon,
     }, tech, ctxOf(tech));
     created++;
+
+    await attachPhotoIfPresent(s.id, t.species, t.common, tech);
 
     const pending = await identifications.listForSpecimen(s.id, bot);
     const first = pending[0];

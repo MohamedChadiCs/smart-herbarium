@@ -2,19 +2,22 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Archive,
+  Camera,
   Check,
   Download,
   Edit3,
+  Image as ImageIcon,
   Printer,
   RefreshCw,
   RotateCcw,
   Upload,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import { FILE_ROLES, PHYSICAL_CONDITIONS, VISIBILITIES } from '@herbarium/shared';
 import { api, triggerDownload } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
-import { AuthImage, Badge, ErrorBanner, Modal, PageHeader, Spinner } from '../components/Ui';
+import { AuthImage, Badge, EmptyState, ErrorBanner, Modal, PageHeader, Spinner } from '../components/Ui';
 
 interface SpecimenDetail {
   id: string;
@@ -136,6 +139,7 @@ export function SpecimenDetailPage() {
   const [transferReason, setTransferReason] = useState('');
   const [archiveReason, setArchiveReason] = useState('');
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [previewFile, setPreviewFile] = useState<SpecimenDetail['files'][number] | null>(null);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -315,6 +319,9 @@ export function SpecimenDetailPage() {
   if (loading) return <Spinner label="Loading specimen…" />;
   if (!spec) return <ErrorBanner error={error ?? 'Specimen not found'} />;
 
+  const imageFiles = spec.files.filter((f) => f.mimeType.startsWith('image/'));
+  const mainPhoto = imageFiles.find((f) => f.role === 'main_photo') ?? imageFiles[0] ?? null;
+
   return (
     <div className="stack">
       <PageHeader
@@ -378,7 +385,78 @@ export function SpecimenDetailPage() {
       </div>
 
       {tab === 'overview' && (
-        <div className="grid grid-2">
+        <div className="grid grid-3" style={{ alignItems: 'start' }}>
+          <div className="card">
+            <div className="card-header">
+              <h3 className="card-title row"><Camera size={16} /> Specimen Photograph</h3>
+              {imageFiles.length > 0 && (
+                <button className="btn btn-ghost btn-sm" onClick={() => setTab('files')}>
+                  All ({imageFiles.length})
+                </button>
+              )}
+            </div>
+            <div className="card-body stack">
+              {mainPhoto ? (
+                <>
+                  <div
+                    style={{ position: 'relative', cursor: 'pointer' }}
+                    onClick={() => setPreviewFile(mainPhoto)}
+                    title="Click to enlarge"
+                  >
+                    <AuthImage
+                      path={`/files/${mainPhoto.id}`}
+                      alt={mainPhoto.caption ?? spec.accessionCode}
+                      style={{
+                        width: '100%',
+                        maxHeight: 320,
+                        objectFit: 'cover',
+                        borderRadius: 8,
+                        border: '1px solid var(--border)',
+                        display: 'block',
+                      }}
+                    />
+                    <span
+                      className="badge badge-slate"
+                      style={{ position: 'absolute', right: 8, bottom: 8, background: 'rgba(255,255,255,0.9)' }}
+                    >
+                      <ZoomIn size={12} /> Enlarge
+                    </span>
+                  </div>
+                  <div className="row-between text-sm">
+                    <Badge tone="green">{mainPhoto.role.replace('_', ' ')}</Badge>
+                    <span className="muted">{mainPhoto.caption ?? mainPhoto.originalName}</span>
+                  </div>
+                </>
+              ) : (
+                <div
+                  style={{
+                    border: '1px dashed var(--border-strong)',
+                    borderRadius: 10,
+                    padding: '32px 16px',
+                    textAlign: 'center',
+                    background: 'var(--bg-page)',
+                  }}
+                  className="stack"
+                >
+                  <ImageIcon size={32} className="muted" style={{ margin: '0 auto' }} />
+                  <div style={{ fontWeight: 500 }}>No specimen photograph yet</div>
+                  <div className="text-sm muted">
+                    {hasPermission('file:upload')
+                      ? 'Upload a pressed sheet photograph (JPEG, PNG, or WebP) to represent this specimen.'
+                      : 'Sign in as a Botanist, Researcher, or Technician to upload specimen photographs.'}
+                  </div>
+                  {hasPermission('file:upload') && (
+                    <div>
+                      <button className="btn btn-secondary btn-sm" onClick={() => setTab('files')}>
+                        <Upload size={14} /> Add Photograph
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="card">
             <div className="card-header"><h3 className="card-title">Botanical &amp; Preservation</h3></div>
             <div className="card-body stack">
@@ -505,7 +583,7 @@ export function SpecimenDetailPage() {
 
       {tab === 'files' && (
         <div className="stack">
-          {hasPermission('file:upload') && (
+          {hasPermission('file:upload') ? (
             <div className="card">
               <div className="card-header"><h3 className="card-title">Upload Photo or Attachment</h3></div>
               <form className="card-body grid grid-3" onSubmit={handleUpload} style={{ alignItems: 'end' }}>
@@ -520,34 +598,47 @@ export function SpecimenDetailPage() {
                   <input className="input" value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)} />
                 </label>
                 <label className="field">
-                  <span className="field-label">File *</span>
-                  <input className="input" type="file" required onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} />
+                  <span className="field-label">File (JPEG, PNG, WebP, or PDF for attachments) *</span>
+                  <input className="input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} />
                 </label>
                 <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end' }}>
                   <button className="btn btn-primary" type="submit"><Upload size={15} /> Upload</button>
                 </div>
               </form>
             </div>
+          ) : (
+            <div className="alert alert-info">
+              Uploading specimen photos requires the <span className="mono">file:upload</span> permission (available to Botanist, Researcher, and Technician roles).
+            </div>
           )}
 
-          <div className="grid grid-3">
-            {spec.files.map((f) => (
-              <div className="card" key={f.id}>
-                <div className="card-body stack">
-                  {f.mimeType.startsWith('image/') && (
-                    <AuthImage path={`/files/${f.id}`} alt={f.originalName} style={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 8 }} />
-                  )}
-                  <div className="row-between">
-                    <Badge tone="slate">{f.role}</Badge>
-                    <button className="btn btn-ghost btn-sm" onClick={() => void triggerDownload(`/files/${f.id}`, f.originalName)}>
-                      <Download size={14} /> Download
-                    </button>
+          {spec.files.length === 0 ? (
+            <EmptyState
+              title="No photos or attachments yet"
+              description="Uploaded specimen images and attachments will appear here."
+            />
+          ) : (
+            <div className="grid grid-3">
+              {spec.files.map((f) => (
+                <div className="card" key={f.id}>
+                  <div className="card-body stack">
+                    {f.mimeType.startsWith('image/') && (
+                      <div style={{ cursor: 'pointer' }} onClick={() => setPreviewFile(f)} title="Click to enlarge">
+                        <AuthImage path={`/files/${f.id}`} alt={f.originalName} style={{ width: '100%', height: 220, objectFit: 'cover', borderRadius: 8 }} />
+                      </div>
+                    )}
+                    <div className="row-between">
+                      <Badge tone={f.role === 'main_photo' ? 'green' : 'slate'}>{f.role.replace('_', ' ')}</Badge>
+                      <button className="btn btn-ghost btn-sm" onClick={() => void triggerDownload(`/files/${f.id}`, f.originalName)}>
+                        <Download size={14} /> Download
+                      </button>
+                    </div>
+                    <div className="text-sm">{f.caption ?? f.originalName}</div>
                   </div>
-                  <div className="text-sm">{f.caption ?? f.originalName}</div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -695,6 +786,28 @@ export function SpecimenDetailPage() {
           <span className="field-label">Archive Reason (min 3 characters) *</span>
           <textarea className="textarea" value={archiveReason} onChange={(e) => setArchiveReason(e.target.value)} />
         </label>
+      </Modal>
+
+      <Modal
+        title={previewFile?.caption ?? previewFile?.originalName ?? 'Specimen Photograph'}
+        open={Boolean(previewFile)}
+        onClose={() => setPreviewFile(null)}
+      >
+        {previewFile && (
+          <div className="stack">
+            <AuthImage
+              path={`/files/${previewFile.id}`}
+              alt={previewFile.originalName}
+              style={{ width: '100%', maxHeight: '70vh', objectFit: 'contain', borderRadius: 8 }}
+            />
+            <div className="row-between">
+              <Badge tone="slate">{previewFile.role.replace('_', ' ')}</Badge>
+              <button className="btn btn-secondary btn-sm" onClick={() => void triggerDownload(`/files/${previewFile.id}`, previewFile.originalName)}>
+                <Download size={14} /> Download original
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );
