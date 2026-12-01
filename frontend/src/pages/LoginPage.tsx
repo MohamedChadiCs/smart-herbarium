@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Leaf, Lock, Mail, Shield } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Globe, Leaf, Lock, Mail, Shield } from 'lucide-react';
 import { ROLE_LABELS, type RoleCode } from '@herbarium/shared';
 import { useAuth } from '../auth/AuthContext';
 import { Badge, ErrorBanner } from '../components/Ui';
@@ -148,8 +148,13 @@ export function LoginPage() {
             </div>
           )}
 
-          <div className="text-sm muted" style={{ marginTop: 18, textAlign: 'center' }}>
-            Public QR specimen sheets are accessible directly via <span className="mono">/s/&lt;code&gt;</span> without signing in.
+          <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--border)' }} className="stack">
+            <Link to="/public" className="btn btn-secondary" style={{ width: '100%' }}>
+              <Globe size={15} /> Enter as Public Visitor (QR Lookup)
+            </Link>
+            <div className="text-sm muted" style={{ textAlign: 'center' }}>
+              Or open a public specimen sheet directly at <span className="mono">/s/&lt;code&gt;</span>.
+            </div>
           </div>
         </div>
       </div>

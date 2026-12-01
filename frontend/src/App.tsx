@@ -18,6 +18,7 @@ import { NotificationsPage } from './pages/NotificationsPage';
 import { ObservationsPage } from './pages/ObservationsPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { ProjectsPage } from './pages/ProjectsPage';
+import { PublicPortalPage } from './pages/PublicPortalPage';
 import { PublicSpecimenPage } from './pages/PublicSpecimenPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { ScanPage } from './pages/ScanPage';
@@ -59,6 +60,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/public" element={<PublicPortalPage />} />
           <Route path="/s/:code" element={<PublicSpecimenPage />} />
 
           <Route

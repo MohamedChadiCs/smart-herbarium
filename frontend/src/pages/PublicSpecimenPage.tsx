@@ -49,9 +49,14 @@ export function PublicSpecimenPage() {
               <div className="text-sm muted">Public Specimen Sheet</div>
             </div>
           </div>
-          <Link to="/login" className="btn btn-secondary btn-sm">
-            Staff Sign In
-          </Link>
+          <div className="row">
+            <Link to="/public" className="btn btn-ghost btn-sm">
+              Public Lookup
+            </Link>
+            <Link to="/login" className="btn btn-secondary btn-sm">
+              Staff Sign In
+            </Link>
+          </div>
         </div>
 
         {loading && <Spinner label="Resolving specimen code…" />}
