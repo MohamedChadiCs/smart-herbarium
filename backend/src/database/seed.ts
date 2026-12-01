@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { sql } from 'kysely';
 import { PERMISSIONS, ROLE_CODES, ROLE_LABELS, ROLE_PERMISSIONS } from '@herbarium/shared';
 import { db, pool, type Db } from './db';
 import { hashPassword } from '../utils/security';
@@ -40,10 +41,31 @@ async function ensureUser(exec: Db, email: string, fullName: string, password: s
 
 export async function seedDemo(exec: Db, opts: { adminEmail?: string; adminPassword?: string; demoPassword?: string }) {
   // DEMONSTRATION DATA: clearly labelled; never real institutional records.
-  const inst = await exec.insertInto('institutions').values({ name: 'Demo University (demonstration data)', code: 'DEMO-UNI' })
-    .onConflict((oc) => oc.column('code').doUpdateSet({ name: 'Demo University (demonstration data)' })).returning('id').executeTakeFirstOrThrow();
-  await exec.insertInto('herbaria').values({ institution_id: inst.id, name: 'Demo Herbarium (demonstration data)', code: 'HERB', accession_prefix: 'HER' })
-    .onConflict((oc) => oc.columns(['institution_id', 'code']).doNothing()).execute();
+  const instLoc = sql`${JSON.stringify({
+    location: {
+      building: 'Faculty of Biological Sciences (demo)',
+      address: 'University Botanical Campus, Main Avenue',
+      city: 'Algiers',
+      country: 'Algeria',
+      latitude: 36.7538,
+      longitude: 3.0588,
+    },
+  })}::jsonb` as never;
+  const herbLoc = sql`${JSON.stringify({
+    location: {
+      building: 'Botanical Lab Wing, Building B',
+      room: 'Herbarium Vault & Lab 204',
+      address: 'University Botanical Campus, Main Avenue',
+      city: 'Algiers',
+      country: 'Algeria',
+      latitude: 36.7542,
+      longitude: 3.0594,
+    },
+  })}::jsonb` as never;
+  const inst = await exec.insertInto('institutions').values({ name: 'Demo University (demonstration data)', code: 'DEMO-UNI', settings: instLoc })
+    .onConflict((oc) => oc.column('code').doUpdateSet({ name: 'Demo University (demonstration data)', settings: instLoc })).returning('id').executeTakeFirstOrThrow();
+  await exec.insertInto('herbaria').values({ institution_id: inst.id, name: 'Demo Herbarium (demonstration data)', code: 'HERB', accession_prefix: 'HER', settings: herbLoc })
+    .onConflict((oc) => oc.columns(['institution_id', 'code']).doUpdateSet({ settings: herbLoc })).execute();
 
   if (opts.adminEmail && opts.adminPassword) {
     await ensureUser(exec, opts.adminEmail.toLowerCase(), 'System Administrator', opts.adminPassword, 'system_admin', inst.id);

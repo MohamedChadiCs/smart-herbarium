@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Leaf, Lock, QrCode, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Leaf, Lock, QrCode, ShieldCheck } from 'lucide-react';
+import { ScanCodePanel } from '../components/ScanCodeModal';
 import { Badge } from '../components/Ui';
 
 function extractQrCode(raw: string): string {
@@ -9,15 +10,13 @@ function extractQrCode(raw: string): string {
 
 export function PublicPortalPage() {
   const navigate = useNavigate();
-  const [input, setInput] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  const handleLookup = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = extractQrCode(input);
+  const handleRaw = (raw: string) => {
+    const code = extractQrCode(raw);
     if (!/^[a-z2-7]{16}$/.test(code)) {
       setValidationError(
-        'Enter a valid 16-character specimen QR code (letters a–z and digits 2–7) or paste its full /s/<code> URL.',
+        'Enter or scan a valid 16-character specimen QR code (letters a–z and digits 2–7) or its /s/<code> URL.',
       );
       return;
     }
@@ -29,14 +28,14 @@ export function PublicPortalPage() {
     <div
       style={{
         minHeight: '100vh',
-        background: 'radial-gradient(circle at top left, #d8f3dc 0%, #f6f5f0 48%, #ebe8de 100%)',
+        background: 'radial-gradient(circle at top left, #b7f1cb 0%, #f7fbf5 48%, #ebf1e8 100%)',
         padding: '28px 16px',
       }}
     >
-      <div style={{ maxWidth: 820, margin: '0 auto' }} className="stack">
+      <div style={{ maxWidth: 840, margin: '0 auto' }} className="stack">
         <div className="row-between">
           <div className="row">
-            <div className="sidebar-brand-icon" style={{ width: 40, height: 40 }}>
+            <div className="sidebar-brand-icon" style={{ width: 42, height: 42 }}>
               <Leaf size={20} />
             </div>
             <div>
@@ -55,33 +54,24 @@ export function PublicPortalPage() {
         <div className="card" style={{ boxShadow: 'var(--shadow-md)' }}>
           <div className="card-header">
             <h1 className="card-title row" style={{ fontSize: 18 }}>
-              <QrCode size={19} /> Open a Public Specimen Sheet
+              <QrCode size={19} /> Scan or Open a Public Specimen Sheet
             </h1>
           </div>
-          <form className="card-body stack" onSubmit={handleLookup}>
+          <div className="card-body stack">
             <p className="text-sm muted" style={{ margin: 0 }}>
-              Public visitors can inspect published, active herbarium specimens using the opaque 16-character QR code
-              printed on a specimen sheet label (or by scanning its QR link).
+              Public visitors can scan a specimen QR label with their camera, upload a QR photo, or enter the
+              16-character code printed on a published specimen sheet.
             </p>
 
             {validationError && <div className="alert alert-warn">{validationError}</div>}
 
-            <label className="field">
-              <span className="field-label">Specimen QR Code or QR URL</span>
-              <div className="row">
-                <input
-                  className="input mono"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="e.g. abcdefghij234567 or http://localhost:5173/s/abcdefghij234567"
-                  autoFocus
-                />
-                <button type="submit" className="btn btn-primary">
-                  <Search size={15} /> View Sheet
-                </button>
-              </div>
-            </label>
-          </form>
+            <ScanCodePanel
+              publicMode
+              onRawValue={handleRaw}
+              submitLabel="View Sheet"
+              placeholder="e.g. zku2qh2hst6kgnjj or http://localhost:5173/s/zku2qh2hst6kgnjj"
+            />
+          </div>
         </div>
 
         <div className="grid grid-2">

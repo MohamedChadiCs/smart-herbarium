@@ -27,6 +27,7 @@ import {
 import { ROLE_LABELS, type Permission } from '@herbarium/shared';
 import { useAuth } from '../auth/AuthContext';
 import { api } from '../api/client';
+import { ScanCodeModal } from './ScanCodeModal';
 import { Badge } from './Ui';
 
 interface NavItem {
@@ -100,6 +101,7 @@ export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
+  const [scanOpen, setScanOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -219,9 +221,9 @@ export function Layout() {
               {unreadCount > 0 && <Badge tone="amber">{unreadCount}</Badge>}
             </NavLink>
             {hasPermission('specimen:read') && (
-              <NavLink to="/scan" className="btn btn-secondary btn-sm">
-                <QrCode size={15} /> Scan
-              </NavLink>
+              <button type="button" className="btn btn-tonal btn-sm" onClick={() => setScanOpen(true)}>
+                <QrCode size={15} /> Scan Code
+              </button>
             )}
           </div>
         </header>
@@ -230,6 +232,12 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+
+      <ScanCodeModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onResolved={(res) => navigate(`/specimens/${res.specimenId}`)}
+      />
     </div>
   );
 }

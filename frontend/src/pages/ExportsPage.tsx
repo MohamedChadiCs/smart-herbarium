@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Download } from 'lucide-react';
 import { api, triggerDownload } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner, PageHeader, Spinner } from '../components/Ui';
 
 interface Herbarium {
@@ -10,6 +11,7 @@ interface Herbarium {
 }
 
 export function ExportsPage() {
+  const { user, hasPermission } = useAuth();
   const [herbaria, setHerbaria] = useState<Herbarium[]>([]);
   const [herbariumId, setHerbariumId] = useState('');
   const [scope, setScope] = useState<'public' | 'all'>('public');
@@ -20,7 +22,9 @@ export function ExportsPage() {
 
   useEffect(() => {
     Promise.all([
-      api.get<{ data: Herbarium[] }>('/herbaria'),
+      hasPermission('institution:read')
+        ? api.get<{ data: Herbarium[] }>('/herbaria')
+        : Promise.resolve({ data: user?.herbaria ?? [] }),
       api.get<{ notes: string[] }>('/exports/darwin-core/mapping'),
     ])
       .then(([h, m]) => {
@@ -30,7 +34,7 @@ export function ExportsPage() {
       })
       .catch(setError)
       .finally(() => setLoading(false));
-  }, []);
+  }, [hasPermission, user]);
 
   const validate = async () => {
     if (!herbariumId) return;

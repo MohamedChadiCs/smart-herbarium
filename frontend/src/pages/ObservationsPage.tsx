@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Plus } from 'lucide-react';
+import { Check, Plus, QrCode } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { ScanCodeModal } from '../components/ScanCodeModal';
 import { Badge, EmptyState, ErrorBanner, Modal, PageHeader, Pagination, Spinner } from '../components/Ui';
 
 interface ObservationRow {
@@ -32,6 +33,7 @@ export function ObservationsPage() {
   const [error, setError] = useState<unknown>(null);
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
   const [specimenId, setSpecimenId] = useState('');
   const [categoryCode, setCategoryCode] = useState('');
   const [description, setDescription] = useState('');
@@ -143,10 +145,15 @@ export function ObservationsPage() {
 
       <Modal title="Record Observation" open={createOpen} onClose={() => setCreateOpen(false)}>
         <form className="stack" onSubmit={handleCreate}>
-          <label className="field">
-            <span className="field-label">Specimen UUID *</span>
+          <div className="field">
+            <div className="row-between">
+              <span className="field-label">Specimen UUID *</span>
+              <button type="button" className="btn btn-tonal btn-sm" onClick={() => setScanOpen(true)}>
+                <QrCode size={14} /> Scan Specimen
+              </button>
+            </div>
             <input className="input mono" required value={specimenId} onChange={(e) => setSpecimenId(e.target.value)} />
-          </label>
+          </div>
           <label className="field">
             <span className="field-label">Category *</span>
             <select className="select" required value={categoryCode} onChange={(e) => setCategoryCode(e.target.value)}>
@@ -163,6 +170,13 @@ export function ObservationsPage() {
           </div>
         </form>
       </Modal>
+
+      <ScanCodeModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        title="Scan Specimen for Observation"
+        onResolved={(res) => setSpecimenId(res.specimenId)}
+      />
     </div>
   );
 }

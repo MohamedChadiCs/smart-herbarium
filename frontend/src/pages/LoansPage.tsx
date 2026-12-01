@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Plus, Send, X } from 'lucide-react';
+import { Check, Plus, QrCode, RotateCcw, Send, X } from 'lucide-react';
+import { PHYSICAL_CONDITIONS } from '@herbarium/shared';
 import { api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { ScanCodeModal } from '../components/ScanCodeModal';
 import { Badge, EmptyState, ErrorBanner, Modal, PageHeader, Pagination, Spinner } from '../components/Ui';
 
 interface LoanItem {
@@ -36,9 +38,14 @@ export function LoansPage() {
   const [error, setError] = useState<unknown>(null);
 
   const [reqOpen, setReqOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
   const [specimenIdsText, setSpecimenIdsText] = useState('');
   const [purpose, setPurpose] = useState('');
   const [borrowerInstitution, setBorrowerInstitution] = useState('');
+
+  // Return modal
+  const [returnTarget, setReturnTarget] = useState<LoanRow | null>(null);
+  const [returnConditions, setReturnConditions] = useState<Record<string, string>>({});
 
   const load = async (p = page) => {
     setLoading(true);
@@ -88,6 +95,32 @@ export function LoansPage() {
     try {
       const body = action === 'reject' ? { comment: 'Loan request declined' } : {};
       await api.post(`/loans/${id}/${action}`, body);
+      await load(page);
+    } catch (err) {
+      setError(err);
+    }
+  };
+
+  const openReturn = (loan: LoanRow) => {
+    const initial: Record<string, string> = {};
+    for (const it of loan.items.filter((x) => x.status === 'dispatched')) {
+      initial[it.specimenId] = it.conditionOut ?? 'good';
+    }
+    setReturnConditions(initial);
+    setReturnTarget(loan);
+  };
+
+  const submitReturn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!returnTarget) return;
+    setError(null);
+    try {
+      const items = Object.entries(returnConditions).map(([specimenId, condition]) => ({
+        specimenId,
+        condition,
+      }));
+      await api.post(`/loans/${returnTarget.id}/return`, { items });
+      setReturnTarget(null);
       await load(page);
     } catch (err) {
       setError(err);
@@ -176,6 +209,11 @@ export function LoansPage() {
                             <Send size={13} /> Dispatch
                           </button>
                         )}
+                        {l.status === 'dispatched' && hasPermission('loan:process') && (
+                          <button className="btn btn-tonal btn-sm" onClick={() => openReturn(l)}>
+                            <RotateCcw size={13} /> Return
+                          </button>
+                        )}
                         {(l.status === 'requested' || l.status === 'approved') && (
                           <button className="btn btn-ghost btn-sm" onClick={() => void act(l.id, 'cancel')}>
                             Cancel
@@ -196,10 +234,15 @@ export function LoansPage() {
 
       <Modal title="Request Specimen Loan" open={reqOpen} onClose={() => setReqOpen(false)}>
         <form className="stack" onSubmit={submitRequest}>
-          <label className="field">
-            <span className="field-label">Specimen UUIDs (comma or newline separated) *</span>
+          <div className="field">
+            <div className="row-between">
+              <span className="field-label">Specimen UUIDs (comma or newline separated) *</span>
+              <button type="button" className="btn btn-tonal btn-sm" onClick={() => setScanOpen(true)}>
+                <QrCode size={14} /> Scan Specimen
+              </button>
+            </div>
             <textarea className="textarea mono" required value={specimenIdsText} onChange={(e) => setSpecimenIdsText(e.target.value)} />
-          </label>
+          </div>
           <label className="field">
             <span className="field-label">Purpose (min 10 chars) *</span>
             <textarea className="textarea" required minLength={10} value={purpose} onChange={(e) => setPurpose(e.target.value)} />
@@ -214,6 +257,42 @@ export function LoansPage() {
           </div>
         </form>
       </Modal>
+
+      <Modal title="Record Loan Return" open={Boolean(returnTarget)} onClose={() => setReturnTarget(null)}>
+        {returnTarget && (
+          <form className="stack" onSubmit={submitReturn}>
+            {returnTarget.items.filter((i) => i.status === 'dispatched').map((it) => (
+              <label className="row-between" key={it.specimenId}>
+                <span className="mono">{it.accessionCode}</span>
+                <select
+                  className="select"
+                  style={{ width: 180 }}
+                  value={returnConditions[it.specimenId] ?? 'good'}
+                  onChange={(e) => setReturnConditions((prev) => ({ ...prev, [it.specimenId]: e.target.value }))}
+                >
+                  {PHYSICAL_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+            ))}
+            <div className="row" style={{ justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-secondary" onClick={() => setReturnTarget(null)}>Cancel</button>
+              <button type="submit" className="btn btn-primary">Confirm Return</button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      <ScanCodeModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        title="Scan Specimen for Loan"
+        onResolved={(res) => {
+          setSpecimenIdsText((prev) => {
+            const existing = prev.split(/[\s,]+/).filter(Boolean);
+            return existing.includes(res.specimenId) ? prev : [...existing, res.specimenId].join('\n');
+          });
+        }}
+      />
     </div>
   );
 }

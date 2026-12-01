@@ -64,6 +64,13 @@ interface SpecimenDetail {
   version: number;
   pendingProposals: number;
   activeCodes: { scheme: string; codeValue: string }[];
+  currentLocation: {
+    unitId: string;
+    code: string;
+    name: string | null;
+    type: string;
+    path: { id: string; code: string; name: string | null; type: string }[];
+  } | null;
   files: {
     id: string;
     role: string;
@@ -295,7 +302,8 @@ export function SpecimenDetailPage() {
       });
       setTransferReason('');
       setNotice('Specimen transferred.');
-      const r = await api.get<{ data: typeof movements }>(`/specimens/${spec.id}/movements`);
+      await load();
+      const r = await api.get<{ data: MovementRow[] }>(`/specimens/${spec.id}/movements`);
       setMovements(r.data);
     } catch (err) {
       setError(err);
@@ -487,6 +495,21 @@ export function SpecimenDetailPage() {
               <div><div className="stat-label">Field Number</div><div className="mono">{spec.fieldNumber ?? '—'}</div></div>
               <div><div className="stat-label">Physical Condition</div><div>{spec.preservation.physicalCondition ?? '—'}</div></div>
               <div><div className="stat-label">Preservation Method</div><div>{spec.preservation.method ?? '—'}</div></div>
+              <div>
+                <div className="stat-label">Lab Storage Location</div>
+                {spec.currentLocation ? (
+                  <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                    <Badge tone="green">
+                      {spec.currentLocation.path.map((p) => p.code).join(' › ')}
+                    </Badge>
+                    <span className="text-sm muted">
+                      ({spec.currentLocation.type}{spec.currentLocation.name ? `: ${spec.currentLocation.name}` : ''})
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-sm muted">Not currently shelved</span>
+                )}
+              </div>
               {spec.description && <div><div className="stat-label">Description</div><div>{spec.description}</div></div>}
             </div>
           </div>
@@ -679,6 +702,22 @@ export function SpecimenDetailPage() {
 
       {tab === 'storage' && (
         <div className="stack">
+          <div className="card">
+            <div className="card-header"><h3 className="card-title">Current Lab Storage Location</h3></div>
+            <div className="card-body">
+              {spec.currentLocation ? (
+                <div className="row" style={{ flexWrap: 'wrap' }}>
+                  <Badge tone="green">
+                    {spec.currentLocation.path.map((p) => `${p.type}: ${p.code}`).join(' › ')}
+                  </Badge>
+                  {spec.currentLocation.name && <span className="text-sm muted">{spec.currentLocation.name}</span>}
+                </div>
+              ) : (
+                <span className="text-sm muted">Not currently assigned to any storage unit.</span>
+              )}
+            </div>
+          </div>
+
           {hasPermission('specimen:move') && (
             <div className="card">
               <div className="card-header"><h3 className="card-title">Transfer Specimen</h3></div>

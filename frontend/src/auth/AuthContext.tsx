@@ -2,6 +2,25 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import type { Permission, RoleCode } from '@herbarium/shared';
 import { api, refreshAccessToken, setAccessToken } from '../api/client';
 
+export interface LabLocation {
+  address?: string | null;
+  city?: string | null;
+  country?: string | null;
+  building?: string | null;
+  room?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+}
+
+export interface UserHerbarium {
+  id: string;
+  name: string;
+  code: string;
+  accessionPrefix: string;
+  institution: string;
+  location: LabLocation | null;
+}
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -9,6 +28,7 @@ export interface AuthUser {
   roles: RoleCode[];
   permissions: Permission[];
   herbariumIds: string[];
+  herbaria: UserHerbarium[];
 }
 
 interface AuthContextValue {

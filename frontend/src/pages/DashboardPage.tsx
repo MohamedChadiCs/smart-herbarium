@@ -182,6 +182,46 @@ export function DashboardPage() {
         ) : null
       ) : null}
 
+      {user?.herbaria && user.herbaria.length > 0 && (
+        <div className="card">
+          <div className="card-header">
+            <h3 className="card-title row"><MapPin size={16} /> Your Herbarium &amp; Lab Locations</h3>
+          </div>
+          <div className="card-body grid grid-2">
+            {user.herbaria.map((h) => {
+              const loc = h.location;
+              const addressLine = [loc?.building, loc?.room, loc?.address, loc?.city, loc?.country]
+                .filter(Boolean)
+                .join(', ');
+              return (
+                <div
+                  key={h.id}
+                  style={{
+                    padding: 14,
+                    borderRadius: 12,
+                    border: '1px solid var(--border)',
+                    background: 'var(--md-sys-color-surface-container-low)',
+                  }}
+                  className="stack"
+                >
+                  <div className="row-between">
+                    <strong>{h.name}</strong>
+                    <Badge tone="green">{h.code}</Badge>
+                  </div>
+                  <div className="text-sm muted">{h.institution}</div>
+                  <div className="text-sm">{addressLine || 'Lab address not yet configured'}</div>
+                  {loc?.latitude != null && loc?.longitude != null && (
+                    <div className="mono text-sm muted">
+                      GPS: {loc.latitude}, {loc.longitude}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="card">
         <div className="card-header">
           <h3 className="card-title">Quick Workspace Shortcuts</h3>

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Download, Plus, Printer, Search } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Download, Plus, Printer, QrCode, Search } from 'lucide-react';
 import { VISIBILITIES } from '@herbarium/shared';
 import { api, triggerDownload } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { ScanCodeModal } from '../components/ScanCodeModal';
 import { AuthImage, Badge, EmptyState, ErrorBanner, PageHeader, Pagination, Spinner } from '../components/Ui';
 
 interface SpecimenRow {
@@ -25,7 +26,9 @@ interface SpecimenRow {
 
 export function SpecimensPage() {
   const { hasPermission } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [scanOpen, setScanOpen] = useState(false);
   const [q, setQ] = useState(searchParams.get('q') ?? '');
   const [recordStatus, setRecordStatus] = useState(searchParams.get('recordStatus') ?? 'active');
   const [identification, setIdentification] = useState(searchParams.get('identification') ?? '');
@@ -120,6 +123,9 @@ export function SpecimensPage() {
         subtitle="Browse, filter, export, and manage herbarium specimens"
         actions={
           <>
+            <button className="btn btn-tonal" onClick={() => setScanOpen(true)}>
+              <QrCode size={15} /> Scan Code
+            </button>
             {hasPermission('label:print') && selected.size > 0 && (
               <button className="btn btn-secondary" onClick={() => void printBatchLabels()}>
                 <Printer size={15} /> Print {selected.size} Label(s)
@@ -334,6 +340,12 @@ export function SpecimensPage() {
           </div>
         </div>
       )}
+
+      <ScanCodeModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onResolved={(res) => navigate(`/specimens/${res.specimenId}`)}
+      />
     </div>
   );
 }

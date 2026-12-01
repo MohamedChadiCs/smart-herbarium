@@ -156,6 +156,24 @@ function toDto(r: DetailRow, actor: AuthContext) {
   };
 }
 
+async function currentLocationOf(exec: Db, specimenId: string) {
+  const loc = await exec.selectFrom('specimen_locations as l').innerJoin('storage_units as u', 'u.id', 'l.storage_unit_id')
+    .innerJoin('storage_unit_types as t', 't.id', 'u.type_id')
+    .select(['u.id', 'u.code', 'u.name', 'u.path', 't.name as type'])
+    .where('l.specimen_id', '=', specimenId).where('l.ended_at', 'is', null).executeTakeFirst();
+  if (!loc) return null;
+  const pathIds = loc.path.split('/').filter(Boolean);
+  const chain = pathIds.length
+    ? await exec.selectFrom('storage_units as u').innerJoin('storage_unit_types as t', 't.id', 'u.type_id')
+        .select(['u.id', 'u.code', 'u.name', 't.name as type', 't.level_order'])
+        .where('u.id', 'in', pathIds).orderBy('t.level_order').execute()
+    : [];
+  return {
+    unitId: loc.id, code: loc.code, name: loc.name, type: loc.type,
+    path: chain.map((c) => ({ id: c.id, code: c.code, name: c.name, type: c.type })),
+  };
+}
+
 export async function getSpecimen(id: string, actor: AuthContext) {
   const r = await detailQuery(db).where('s.id', '=', id).executeTakeFirst();
   if (!r || !canViewSpecimen(actor, r)) throw notFound('Specimen not found');
@@ -164,11 +182,13 @@ export async function getSpecimen(id: string, actor: AuthContext) {
   const pending = member ? await db.selectFrom('identifications').select((eb) => eb.fn.countAll<string>().as('n')).where('specimen_id', '=', id).where('status', '=', 'proposed').executeTakeFirstOrThrow() : null;
   const codes = member && (actor.permissions.has('code:manage') || actor.permissions.has('label:print'))
     ? await db.selectFrom('specimen_codes').select(['scheme', 'code_value', 'status']).where('specimen_id', '=', id).where('status', '=', 'active').execute() : [];
+  const currentLocation = member ? await currentLocationOf(db, id) : null;
   return {
     ...base,
     collection: base.collection && { ...base.collection, collectors: await collectorsOf(db, r.collection_event_id) },
     pendingProposals: pending ? Number(pending.n) : 0,
     activeCodes: codes.map((c) => ({ scheme: c.scheme, codeValue: c.code_value })),
+    currentLocation,
     files: await filesOf(db, id),
   };
 }

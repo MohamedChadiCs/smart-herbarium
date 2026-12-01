@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Save } from 'lucide-react';
 import { PHYSICAL_CONDITIONS } from '@herbarium/shared';
 import { api } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner, PageHeader } from '../components/Ui';
 
 interface Herbarium {
@@ -19,6 +20,7 @@ interface Taxon {
 
 export function SpecimenNewPage() {
   const navigate = useNavigate();
+  const { user, hasPermission } = useAuth();
   const [herbaria, setHerbaria] = useState<Herbarium[]>([]);
   const [taxa, setTaxa] = useState<Taxon[]>([]);
 
@@ -43,12 +45,17 @@ export function SpecimenNewPage() {
   const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
-    api.get<{ data: Herbarium[] }>('/herbaria').then((r) => {
-      setHerbaria(r.data);
-      if (r.data[0]) setHerbariumId(r.data[0].id);
-    }).catch(() => {});
+    if (hasPermission('institution:read')) {
+      api.get<{ data: Herbarium[] }>('/herbaria').then((r) => {
+        setHerbaria(r.data);
+        if (r.data[0]) setHerbariumId(r.data[0].id);
+      }).catch(() => {});
+    } else if (user?.herbaria?.length) {
+      setHerbaria(user.herbaria);
+      setHerbariumId(user.herbaria[0]!.id);
+    }
     api.get<{ data: Taxon[] }>('/taxa', { pageSize: 100, status: 'accepted' }).then((r) => setTaxa(r.data)).catch(() => {});
-  }, []);
+  }, [hasPermission, user]);
 
   const buildPayload = () => {
     const collectors = collectorsText

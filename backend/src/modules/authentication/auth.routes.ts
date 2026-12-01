@@ -1,6 +1,7 @@
 import { Router, type Response } from 'express';
 import { loginSchema } from '@herbarium/shared';
 import { env } from '../../config/env';
+import { db } from '../../database/db';
 import { authenticate } from '../../middleware/authenticate';
 import { originCheck } from '../../middleware/originCheck';
 import { loginLimiter } from '../../middleware/rateLimit';
@@ -42,7 +43,16 @@ authRouter.post('/logout', originCheck, async (req, res) => {
   res.status(204).end();
 });
 
-authRouter.get('/me', authenticate, (req, res) => {
+authRouter.get('/me', authenticate, async (req, res) => {
   const a = req.auth!;
-  res.json({ data: { id: a.userId, email: a.email, fullName: a.fullName, roles: a.roles, permissions: [...a.permissions].sort(), herbariumIds: a.herbariumIds } });
+  const herbaria = a.herbariumIds.length
+    ? (await db.selectFrom('herbaria as h').innerJoin('institutions as i', 'i.id', 'h.institution_id')
+        .select(['h.id', 'h.name', 'h.code', 'h.accession_prefix', 'h.settings', 'i.name as institution_name'])
+        .where('h.id', 'in', a.herbariumIds).where('h.is_active', '=', true).orderBy('h.name').execute())
+        .map((h) => ({
+          id: h.id, name: h.name, code: h.code, accessionPrefix: h.accession_prefix, institution: h.institution_name,
+          location: ((h.settings as Record<string, unknown> | null)?.location as Record<string, unknown> | undefined) ?? null,
+        }))
+    : [];
+  res.json({ data: { id: a.userId, email: a.email, fullName: a.fullName, roles: a.roles, permissions: [...a.permissions].sort(), herbariumIds: a.herbariumIds, herbaria } });
 });
