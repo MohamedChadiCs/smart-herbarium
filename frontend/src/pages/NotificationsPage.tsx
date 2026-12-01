@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, CheckCheck } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Bell, CheckCheck } from 'lucide-react';
 import { NOTIFICATION_CATEGORIES } from '@herbarium/shared';
 import { api } from '../api/client';
 import { Badge, EmptyState, ErrorBanner, PageHeader, Pagination, Spinner } from '../components/Ui';
@@ -9,9 +10,10 @@ interface NotificationRow {
   category: string;
   title: string;
   body: string | null;
-  link: string | null;
-  read_at: string | null;
-  created_at: string;
+  entityType: string | null;
+  entityId: string | null;
+  read: boolean;
+  createdAt: string;
 }
 
 interface PreferenceRow {
@@ -19,7 +21,27 @@ interface PreferenceRow {
   enabled: boolean;
 }
 
+function targetFor(n: NotificationRow): { path: string; label: string } | null {
+  if (n.entityType === 'specimen' && n.entityId) {
+    return { path: `/specimens/${n.entityId}`, label: 'View specimen' };
+  }
+  if (n.entityType === 'project' && n.entityId) {
+    return { path: `/projects/${n.entityId}`, label: 'View project' };
+  }
+  if (n.entityType === 'loan') {
+    return { path: '/loans', label: 'View loans' };
+  }
+  if (n.entityType === 'observation') {
+    return { path: '/observations', label: 'View observations' };
+  }
+  if (n.entityType === 'herbarium') {
+    return { path: '/conservation', label: 'View conservation alerts' };
+  }
+  return null;
+}
+
 export function NotificationsPage() {
+  const navigate = useNavigate();
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [meta, setMeta] = useState({ page: 1, pageSize: 20, total: 0, totalPages: 1 });
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -57,11 +79,27 @@ export function NotificationsPage() {
 
   const markRead = async (id: string) => {
     await api.post(`/notifications/${id}/read`);
-    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n)));
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    window.dispatchEvent(new Event('notifications:changed'));
+  };
+
+  const openNotification = async (n: NotificationRow) => {
+    const target = targetFor(n);
+    if (!n.read) {
+      try {
+        await markRead(n.id);
+      } catch {
+        // still navigate even if marking read fails
+      }
+    }
+    if (target) {
+      navigate(target.path);
+    }
   };
 
   const markAllRead = async () => {
     await api.post('/notifications/read-all');
+    window.dispatchEvent(new Event('notifications:changed'));
     void load(meta.page);
   };
 
@@ -113,34 +151,64 @@ export function NotificationsPage() {
               </div>
             ) : (
               <div className="card-body stack">
-                {items.map((n) => (
-                  <div
-                    key={n.id}
-                    style={{
-                      padding: 12,
-                      borderRadius: 8,
-                      border: '1px solid var(--border)',
-                      background: n.read_at ? 'var(--bg-surface)' : 'var(--brand-50)',
-                    }}
-                  >
-                    <div className="row-between">
-                      <div className="row">
-                        <Bell size={14} className={n.read_at ? 'muted' : ''} />
-                        <strong>{n.title}</strong>
-                        <Badge tone={n.read_at ? 'slate' : 'green'}>{n.category}</Badge>
+                {items.map((n) => {
+                  const target = targetFor(n);
+                  const created = n.createdAt ? new Date(n.createdAt) : null;
+                  const formattedDate =
+                    created && !Number.isNaN(created.getTime()) ? created.toLocaleString() : '—';
+
+                  return (
+                    <div
+                      key={n.id}
+                      onClick={() => target && void openNotification(n)}
+                      role={target ? 'button' : undefined}
+                      tabIndex={target ? 0 : undefined}
+                      onKeyDown={(e) => {
+                        if (target && (e.key === 'Enter' || e.key === ' ')) {
+                          e.preventDefault();
+                          void openNotification(n);
+                        }
+                      }}
+                      style={{
+                        padding: 12,
+                        borderRadius: 8,
+                        border: '1px solid var(--border)',
+                        background: n.read ? 'var(--bg-surface)' : 'var(--brand-50)',
+                        cursor: target ? 'pointer' : 'default',
+                      }}
+                    >
+                      <div className="row-between">
+                        <div className="row">
+                          <Bell size={14} className={n.read ? 'muted' : ''} />
+                          <strong>{n.title}</strong>
+                          <Badge tone={n.read ? 'slate' : 'green'}>{n.category}</Badge>
+                        </div>
+                        <div className="row">
+                          <span className="text-sm muted">{formattedDate}</span>
+                          {!n.read && (
+                            <button
+                              className="btn btn-ghost btn-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void markRead(n.id);
+                              }}
+                            >
+                              Mark read
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <div className="row">
-                        <span className="text-sm muted">{new Date(n.created_at).toLocaleString()}</span>
-                        {!n.read_at && (
-                          <button className="btn btn-ghost btn-sm" onClick={() => void markRead(n.id)}>
-                            Mark read
-                          </button>
+                      <div className="row-between" style={{ marginTop: 6 }}>
+                        <div className="text-sm">{n.body ?? ''}</div>
+                        {target && (
+                          <span className="row text-sm" style={{ color: 'var(--brand-600)', fontWeight: 500 }}>
+                            {target.label} <ArrowRight size={13} />
+                          </span>
                         )}
                       </div>
                     </div>
-                    {n.body && <div className="text-sm" style={{ marginTop: 6 }}>{n.body}</div>}
-                  </div>
-                ))}
+                  );
+                })}
                 <Pagination page={meta.page} totalPages={meta.totalPages} total={meta.total} onPage={(p) => void load(p)} />
               </div>
             )}

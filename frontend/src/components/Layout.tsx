@@ -112,9 +112,12 @@ export function Layout() {
       }
     };
     void loadUnread();
+    const onChanged = () => void loadUnread();
+    window.addEventListener('notifications:changed', onChanged);
     const timer = window.setInterval(loadUnread, 60_000);
     return () => {
       active = false;
+      window.removeEventListener('notifications:changed', onChanged);
       window.clearInterval(timer);
     };
   }, []);
