@@ -30,7 +30,7 @@ function formatLocation(loc: LabLocation | null): string {
 }
 
 export function InstitutionsAdminPage() {
-  const { hasPermission } = useAuth();
+  const { user, hasPermission, hasAnyPermission } = useAuth();
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [herbaria, setHerbaria] = useState<Herbarium[]>([]);
   const [loading, setLoading] = useState(true);
@@ -238,11 +238,13 @@ export function InstitutionsAdminPage() {
         title="Institutions, Herbaria &amp; Lab Locations"
         subtitle="Manage botanical institutions, herbarium accession prefixes, and physical lab addresses & coordinates"
         actions={
-          hasPermission('institution:manage') && (
+          hasAnyPermission('institution:manage', 'collection:manage') && (
             <>
-              <button className="btn btn-secondary" onClick={() => setInstOpen(true)}>
-                <Plus size={15} /> New Institution
-              </button>
+              {hasPermission('institution:manage') && (
+                <button className="btn btn-secondary" onClick={() => setInstOpen(true)}>
+                  <Plus size={15} /> New Institution
+                </button>
+              )}
               <button className="btn btn-primary" onClick={() => setHerbOpen(true)}>
                 <Plus size={15} /> New Herbarium
               </button>
@@ -352,7 +354,7 @@ export function InstitutionsAdminPage() {
                       </td>
                       <td><Badge tone={h.is_active ? 'green' : 'slate'}>{h.is_active ? 'active' : 'inactive'}</Badge></td>
                       <td style={{ textAlign: 'right' }}>
-                        {hasPermission('institution:manage') && (
+                        {(hasPermission('institution:manage') || (hasPermission('collection:manage') && user?.institutionId === h.institution_id)) && (
                           <button
                             className="btn btn-ghost btn-sm"
                             onClick={() => openEditor('herbarium', h)}

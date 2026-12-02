@@ -1,6 +1,7 @@
 import { sql } from 'kysely';
 import { db } from '../../database/db';
 import type { AuthContext } from '../../types/express';
+import { isProjectAdmin } from '../projects/projects.policy';
 
 const n = (v: unknown) => Number(v ?? 0);
 
@@ -22,22 +23,35 @@ export async function overview(actor: AuthContext) {
       count(*) FILTER (WHERE s.record_status = 'active' AND s.availability = 'missing') missing,
       count(*) FILTER (WHERE s.record_status = 'active' AND s.availability = 'in_collection' AND l.specimen_id IS NULL) unlocated,
       count(*) FILTER (WHERE s.record_status = 'active' AND (s.physical_condition IN ('poor','critical') OR d.specimen_id IS NOT NULL)) needing_conservation,
-      count(*) FILTER (WHERE s.record_status = 'active' AND (s.last_inspection_date IS NULL OR s.last_inspection_date < current_date - ${days}::int)) inspection_due
+      count(*) FILTER (WHERE s.record_status = 'active' AND (s.last_inspection_date IS NULL OR s.last_inspection_date < current_date - ${days}::int)) inspection_due,
+      count(*) FILTER (WHERE s.record_status = 'active' AND s.digitisation_status IN ('digitised','published')) digitised_total,
+      count(*) FILTER (WHERE s.record_status = 'active' AND s.digitisation_status = 'metadata_verification') digitisation_pending_verify,
+      count(*) FILTER (WHERE s.record_status = 'active' AND s.digitisation_status = 'published') digitisation_published
     FROM specimens s
     LEFT JOIN (SELECT specimen_id, bool_or(is_current) cur, bool_or(status = 'proposed') pend FROM identifications GROUP BY specimen_id) i ON i.specimen_id = s.id
     LEFT JOIN (SELECT DISTINCT specimen_id FROM specimen_locations WHERE ended_at IS NULL) l ON l.specimen_id = s.id
     LEFT JOIN (SELECT DISTINCT specimen_id FROM conservation_records WHERE kind = 'damage_report' AND NOT resolved) d ON d.specimen_id = s.id
     WHERE ${scope(actor)}`.execute(db);
+  const envAlerts = ids.length
+    ? await sql<{ open_alerts: string; crit_alerts: string }>`SELECT count(*) open_alerts, count(*) FILTER (WHERE severity = 'critical') crit_alerts FROM environmental_alerts WHERE herbarium_id IN (${sql.join(ids)}) AND status IN ('open','acknowledged')`.execute(db)
+    : { rows: [{ open_alerts: '0', crit_alerts: '0' }] };
+  const qual = ids.length
+    ? await sql<{ avg_score: string | null; export_ready: string; checked: string }>`SELECT round(avg(score), 1) avg_score, count(*) FILTER (WHERE export_ready) export_ready, count(*) checked FROM specimen_quality_checks q JOIN specimens s ON s.id = q.specimen_id WHERE s.record_status = 'active' AND q.herbarium_id IN (${sql.join(ids)})`.execute(db)
+    : { rows: [{ avg_score: null, export_ready: '0', checked: '0' }] };
   const loans = ids.length ? await db.selectFrom('loans').select(['status']).select((eb) => eb.fn.countAll<string>().as('n')).where('herbarium_id', 'in', ids).groupBy('status').execute() : [];
   const overdue = ids.length ? await sql<{ n: string }>`SELECT count(*) n FROM loans WHERE herbarium_id IN (${sql.join(ids)}) AND status = 'dispatched' AND due_on < current_date`.execute(db) : { rows: [{ n: '0' }] };
   const st = ids.length ? await sql<{ units: string; capacity: string | null; occupied: string }>`
     SELECT count(*) units, sum(u.capacity) capacity,
       coalesce(sum((SELECT count(*) FROM specimen_locations l WHERE l.storage_unit_id = u.id AND l.ended_at IS NULL)) FILTER (WHERE u.capacity IS NOT NULL), 0) occupied
     FROM storage_units u WHERE u.is_active AND u.herbarium_id IN (${sql.join(ids)})`.execute(db) : { rows: [{ units: '0', capacity: null, occupied: '0' }] };
-  const s = sp.rows[0]!; const t = st.rows[0]!; const cap = t.capacity === null ? null : n(t.capacity);
+  const s = sp.rows[0]!; const t = st.rows[0]!; const ea = envAlerts.rows[0]!; const qr = qual.rows[0]!; const cap = t.capacity === null ? null : n(t.capacity);
+  const actCount = n(s.active);
   return {
     empty: n(s.total) === 0,
-    specimens: { total: n(s.total), active: n(s.active), archived: n(s.archived), awaitingIdentification: n(s.awaiting_identification), awaitingVerification: n(s.awaiting_verification), onLoan: n(s.on_loan), missing: n(s.missing), unlocated: n(s.unlocated), needingConservation: n(s.needing_conservation), inspectionDue: n(s.inspection_due) },
+    specimens: { total: n(s.total), active: actCount, archived: n(s.archived), awaitingIdentification: n(s.awaiting_identification), awaitingVerification: n(s.awaiting_verification), onLoan: n(s.on_loan), missing: n(s.missing), unlocated: n(s.unlocated), needingConservation: n(s.needing_conservation), inspectionDue: n(s.inspection_due) },
+    digitisation: { completed: n(s.digitised_total), published: n(s.digitisation_published), awaitingVerification: n(s.digitisation_pending_verify), completionPercent: actCount ? Math.round((n(s.digitised_total) / actCount) * 1000) / 10 : 0 },
+    environment: { openAlerts: n(ea.open_alerts), criticalAlerts: n(ea.crit_alerts) },
+    quality: { checked: n(qr.checked), exportReady: n(qr.export_ready), averageScore: qr.avg_score != null ? Number(qr.avg_score) : null },
     loans: { byStatus: Object.fromEntries(loans.map((l) => [l.status, n(l.n)])), overdue: n(overdue.rows[0]!.n) },
     storage: { units: n(t.units), totalCapacity: cap, occupiedInCappedUnits: n(t.occupied), utilizationPercent: cap ? Math.round((n(t.occupied) / cap) * 1000) / 10 : null },
     definitions: { needingConservation: 'Active specimens in poor or critical condition, or with an unresolved damage report.', awaitingIdentification: 'Active specimens with neither an accepted identification nor a pending proposal.' },
@@ -82,9 +96,9 @@ export async function collections(actor: AuthContext) {
   };
 }
 
-/** Project statistics are aggregate counts only, limited to projects the actor belongs to (or all, for administrators). */
+/** Project statistics are aggregate counts only, limited to projects the actor belongs to (or all, for system project admins). */
 export async function research(actor: AuthContext) {
-  const all = actor.permissions.has('project:manage');
+  const all = isProjectAdmin(actor);
   const pid = all ? sql`true` : sql`p.id IN (SELECT project_id FROM project_members WHERE user_id = ${actor.userId} AND status = 'active')`;
   const proj = await sql<{ status: string; n: string }>`SELECT p.status, count(*) n FROM research_projects p WHERE ${pid} GROUP BY p.status`.execute(db);
   const mem = await sql<{ n: string }>`SELECT count(DISTINCT pm.user_id) n FROM project_members pm JOIN research_projects p ON p.id = pm.project_id WHERE pm.status = 'active' AND ${pid}`.execute(db);

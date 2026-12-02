@@ -28,7 +28,14 @@ export async function notify(exec: Db, userIds: string[], n: NotificationInput):
 export async function usersWithPermission(exec: Db, permission: string, herbariumId?: string): Promise<string[]> {
   let q = exec.selectFrom('users as u').innerJoin('user_roles as ur', 'ur.user_id', 'u.id').innerJoin('role_permissions as rp', 'rp.role_id', 'ur.role_id')
     .innerJoin('permissions as p', 'p.id', 'rp.permission_id').select('u.id').distinct().where('u.status', '=', 'active').where('p.code', '=', permission);
-  if (herbariumId) q = q.where('u.id', 'in', exec.selectFrom('user_herbarium_access').select('user_id').where('herbarium_id', '=', herbariumId));
+  if (herbariumId) {
+    q = q
+      .where('u.id', 'in', exec.selectFrom('user_herbarium_access').select('user_id').where('herbarium_id', '=', herbariumId))
+      .where((eb) => eb.or([
+        eb('u.institution_id', 'is', null),
+        eb('u.institution_id', '=', exec.selectFrom('herbaria').select('institution_id').where('id', '=', herbariumId)),
+      ]));
+  }
   return (await q.execute()).map((r) => r.id);
 }
 

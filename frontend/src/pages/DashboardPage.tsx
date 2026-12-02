@@ -28,6 +28,21 @@ interface OverviewData {
     needingConservation: number;
     inspectionDue: number;
   };
+  digitisation?: {
+    completed: number;
+    published: number;
+    awaitingVerification: number;
+    completionPercent: number;
+  };
+  environment?: {
+    openAlerts: number;
+    criticalAlerts: number;
+  };
+  quality?: {
+    checked: number;
+    exportReady: number;
+    averageScore: number | null;
+  };
   loans: {
     byStatus: Record<string, number>;
     overdue: number;
@@ -155,6 +170,36 @@ export function DashboardPage() {
                         : 'Uncapped'}
                     </span>
                   </div>
+                  {overview.digitisation && (
+                    <div className="row-between">
+                      <span>Collection digitisation progress</span>
+                      <Link to="/digitisation">
+                        <Badge tone="green">
+                          {overview.digitisation.completionPercent}% ({overview.digitisation.completed}/{overview.specimens.active})
+                        </Badge>
+                      </Link>
+                    </div>
+                  )}
+                  {overview.environment && (
+                    <div className="row-between">
+                      <span>Open environmental alerts</span>
+                      <Link to="/environment">
+                        <Badge tone={overview.environment.criticalAlerts > 0 ? 'red' : overview.environment.openAlerts > 0 ? 'amber' : 'green'}>
+                          {overview.environment.openAlerts}
+                        </Badge>
+                      </Link>
+                    </div>
+                  )}
+                  {overview.quality && (
+                    <div className="row-between">
+                      <span>Scientific data quality</span>
+                      <Link to="/quality">
+                        <Badge tone={overview.quality.averageScore != null && overview.quality.averageScore >= 75 ? 'green' : 'amber'}>
+                          {overview.quality.averageScore != null ? `${overview.quality.averageScore}/100` : 'Unchecked'} · {overview.quality.exportReady} ready
+                        </Badge>
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </div>
 

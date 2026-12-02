@@ -11,7 +11,7 @@ import { recordAudit, type AuditCtx } from '../audit/audit.service';
 import { detectUpload, persistFile } from '../files/files.shared';
 import { notify } from '../notifications/notifications.service';
 import { canViewSpecimen, coordinatesFor } from '../specimens/specimens.policy';
-import { canAdminister, canContribute, canLead, canSeeProject, isActiveMember, isOwner, membershipOf, type Membership } from './projects.policy';
+import { canAdminister, canContribute, canLead, canSeeProject, isActiveMember, isOwner, isProjectAdmin, membershipOf, type Membership } from './projects.policy';
 
 type Create = z.infer<typeof projectCreateSchema>; type Update = z.infer<typeof projectUpdateSchema>;
 type Invite = z.infer<typeof memberInviteSchema>; type MemberUpdate = z.infer<typeof memberUpdateSchema>;
@@ -70,7 +70,7 @@ export async function createProject(input: Create, actor: AuthContext, ctx: Audi
 export async function listProjects(actor: AuthContext, q: { page: number; pageSize: number; q?: string; status?: string; mine?: boolean }) {
   let base = db.selectFrom('research_projects as p').innerJoin('users as o', 'o.id', 'p.owner_id')
     .leftJoin('project_members as pm', (j) => j.onRef('pm.project_id', '=', 'p.id').on('pm.user_id', '=', actor.userId));
-  const seeAll = actor.permissions.has('project:manage');
+  const seeAll = isProjectAdmin(actor);
   if (q.mine) base = base.where('pm.status', 'in', ['active', 'invited', 'requested']);
   else if (!seeAll) base = base.where((eb) => eb.or([eb('pm.status', 'in', ['active', 'invited', 'requested']), ...(actor.permissions.has('project:read') ? [eb('p.visibility', '=', 'internal')] : [])]));
   if (q.status) base = base.where('p.status', '=', q.status as 'active'); else base = base.where('p.status', '!=', 'archived');
@@ -120,7 +120,7 @@ export async function archiveProject(id: string, archive: boolean, actor: AuthCo
 // ---------- membership ----------
 export async function listMembers(id: string, actor: AuthContext) {
   const { m } = await load(id, actor);
-  if (!isActiveMember(m) && !actor.permissions.has('project:manage')) throw forbidden('Project members only');
+  if (!isActiveMember(m) && !isProjectAdmin(actor)) throw forbidden('Project members only');
   const rows = await db.selectFrom('project_members as pm').innerJoin('users as u', 'u.id', 'pm.user_id').select(['pm.user_id', 'u.full_name', 'pm.project_role', 'pm.status', 'pm.responsibilities', 'pm.created_at'])
     .where('pm.project_id', '=', id).where('pm.status', 'in', ['active', 'invited', 'requested']).orderBy('pm.created_at').execute();
   return rows.map((r) => ({ userId: r.user_id, name: r.full_name, role: r.project_role, status: r.status, responsibilities: r.responsibilities, since: r.created_at }));

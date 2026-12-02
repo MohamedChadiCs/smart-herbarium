@@ -8,6 +8,9 @@ import { AnalyticsPage } from './pages/AnalyticsPage';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { ConservationPage } from './pages/ConservationPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DataQualityPage } from './pages/DataQualityPage';
+import { DigitisationPage } from './pages/DigitisationPage';
+import { EnvironmentPage } from './pages/EnvironmentPage';
 import { ExportsPage } from './pages/ExportsPage';
 import { IdentificationsQueuePage } from './pages/IdentificationsQueuePage';
 import { InstitutionsAdminPage } from './pages/InstitutionsAdminPage';
@@ -78,12 +81,15 @@ export function App() {
             <Route path="/specimens/:id" element={<RequireAuth perm="specimen:read"><SpecimenDetailPage /></RequireAuth>} />
             <Route path="/search" element={<RequireAuth perm="specimen:read"><SearchPage /></RequireAuth>} />
             <Route path="/scan" element={<RequireAuth perm="specimen:read"><ScanPage /></RequireAuth>} />
+            <Route path="/digitisation" element={<RequireAuth perm="digitisation:read"><DigitisationPage /></RequireAuth>} />
+            <Route path="/quality" element={<RequireAuth perm="quality:read"><DataQualityPage /></RequireAuth>} />
             <Route path="/taxonomy" element={<RequireAuth perm="taxon:read"><TaxonomyPage /></RequireAuth>} />
             <Route path="/identifications" element={<RequireAuth perm="identification:review"><IdentificationsQueuePage /></RequireAuth>} />
 
             <Route path="/storage" element={<RequireAuth perm="storage:read"><StoragePage /></RequireAuth>} />
             <Route path="/loans" element={<RequireAuth perm="loan:read"><LoansPage /></RequireAuth>} />
             <Route path="/conservation" element={<RequireAuth perm="conservation:read"><ConservationPage /></RequireAuth>} />
+            <Route path="/environment" element={<RequireAuth perm="environment:read"><EnvironmentPage /></RequireAuth>} />
 
             <Route path="/projects" element={<RequireAuth perm="project:read"><ProjectsPage /></RequireAuth>} />
             <Route path="/projects/:id" element={<RequireAuth perm="project:read"><ProjectDetailPage /></RequireAuth>} />

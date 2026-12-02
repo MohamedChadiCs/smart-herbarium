@@ -12,13 +12,13 @@ export async function loadObservationRow(exec: Db, id: string): Promise<ObsAcces
 
 /**
  * Visibility rule:
- *  - the author always sees their own observation;
- *  - an observation inside a project is visible ONLY to that project's active members (private research stays private);
- *  - a standalone observation is visible to people with access to the specimen's herbarium.
+ *  - an observation inside a project is visible ONLY to that project's active members (private research stays private,
+ *    even if a former contributor/student leaves or is removed);
+ *  - a standalone observation is visible to its author or people with access to the specimen's herbarium.
  */
 export async function canViewObservation(exec: Db, actor: AuthContext, o: ObsAccessRow): Promise<boolean> {
-  if (o.author_id === actor.userId) return true;
   if (o.project_id) return isActiveMember(await membershipOf(exec, o.project_id, actor.userId));
+  if (o.author_id === actor.userId) return true;
   return hasHerbariumAccess(actor, o.herbarium_id);
 }
 export const canViewObservationById = async (actor: AuthContext, id: string) => { const o = await loadObservationRow(db, id); return !!o && canViewObservation(db, actor, o); };

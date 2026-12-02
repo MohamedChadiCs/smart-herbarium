@@ -25,6 +25,7 @@ export interface AuthUser {
   id: string;
   email: string;
   fullName: string;
+  institutionId: string | null;
   roles: RoleCode[];
   permissions: Permission[];
   herbariumIds: string[];

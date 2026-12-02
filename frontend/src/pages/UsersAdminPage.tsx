@@ -10,13 +10,23 @@ interface UserRow {
   email: string;
   fullName: string;
   status: 'pending' | 'active' | 'disabled';
+  institutionId: string | null;
   roles: RoleCode[];
+  herbariumIds?: string[];
   version: number;
 }
 
+interface HerbariumOption {
+  id: string;
+  institution_id: string;
+  name: string;
+  code: string;
+}
+
 export function UsersAdminPage() {
-  const { hasPermission } = useAuth();
+  const { user, hasPermission, hasAnyPermission } = useAuth();
   const [rows, setRows] = useState<UserRow[]>([]);
+  const [herbaria, setHerbaria] = useState<HerbariumOption[]>([]);
   const [meta, setMeta] = useState({ page: 1, pageSize: 25, total: 0, totalPages: 1 });
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
@@ -28,6 +38,9 @@ export function UsersAdminPage() {
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
   const [roleCode, setRoleCode] = useState<RoleCode>('researcher');
+
+  const [scopeTarget, setScopeTarget] = useState<UserRow | null>(null);
+  const [scopeHerbs, setScopeHerbs] = useState<Set<string>>(new Set());
 
   const load = async (p = page) => {
     setLoading(true);
@@ -48,8 +61,32 @@ export function UsersAdminPage() {
   };
 
   useEffect(() => {
+    if (hasPermission('institution:read')) {
+      api.get<{ data: HerbariumOption[] }>('/herbaria').then((r) => setHerbaria(r.data)).catch(() => {});
+    }
+  }, [hasPermission]);
+
+  useEffect(() => {
     void load(page);
   }, [page, q]);
+
+  const openScopeModal = (u: UserRow) => {
+    setScopeTarget(u);
+    setScopeHerbs(new Set(u.herbariumIds ?? []));
+  };
+
+  const saveScope = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!scopeTarget) return;
+    setError(null);
+    try {
+      await api.put(`/users/${scopeTarget.id}/herbaria`, { herbariumIds: [...scopeHerbs] });
+      setScopeTarget(null);
+      await load(page);
+    } catch (err) {
+      setError(err);
+    }
+  };
 
   const createUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,11 +163,18 @@ export function UsersAdminPage() {
                     </td>
                     <td><Badge tone={u.status === 'active' ? 'green' : 'red'}>{u.status}</Badge></td>
                     <td>
-                      {hasPermission('user:update') && (
-                        <button className="btn btn-secondary btn-sm" onClick={() => void toggleStatus(u)}>
-                          {u.status === 'active' ? 'Disable' : 'Enable'}
-                        </button>
-                      )}
+                      <div className="row" style={{ gap: 6 }}>
+                        {hasAnyPermission('institution:manage', 'collection:manage') && (
+                          <button className="btn btn-secondary btn-sm" onClick={() => openScopeModal(u)}>
+                            Collections ({u.herbariumIds?.length ?? 0})
+                          </button>
+                        )}
+                        {hasPermission('user:update') && (
+                          <button className="btn btn-secondary btn-sm" onClick={() => void toggleStatus(u)}>
+                            {u.status === 'active' ? 'Disable' : 'Enable'}
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -166,6 +210,41 @@ export function UsersAdminPage() {
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             <button type="button" className="btn btn-secondary" onClick={() => setCreateOpen(false)}>Cancel</button>
             <button type="submit" className="btn btn-primary">Create</button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal title={`Authorised Collections — ${scopeTarget?.fullName ?? ''}`} open={Boolean(scopeTarget)} onClose={() => setScopeTarget(null)}>
+        <form className="stack" onSubmit={saveScope}>
+          <div className="text-sm muted">
+            Select herbaria within the user&apos;s assigned institution.
+          </div>
+          <div className="stack" style={{ gap: 8 }}>
+            {herbaria
+              .filter((h) => {
+                if (scopeTarget?.institutionId) return h.institution_id === scopeTarget.institutionId;
+                if (!hasPermission('institution:manage') && user?.institutionId) return h.institution_id === user.institutionId;
+                return true;
+              })
+              .map((h) => (
+                <label key={h.id} className="row text-sm" style={{ cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={scopeHerbs.has(h.id)}
+                    onChange={(e) => {
+                      const next = new Set(scopeHerbs);
+                      if (e.target.checked) next.add(h.id);
+                      else next.delete(h.id);
+                      setScopeHerbs(next);
+                    }}
+                  />
+                  <span>{h.name} (<span className="mono">{h.code}</span>)</span>
+                </label>
+              ))}
+          </div>
+          <div className="row" style={{ justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-secondary" onClick={() => setScopeTarget(null)}>Cancel</button>
+            <button type="submit" className="btn btn-primary">Save Access</button>
           </div>
         </form>
       </Modal>

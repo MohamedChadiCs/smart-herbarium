@@ -13,12 +13,15 @@ export const isActiveMember = (m?: Membership) => m?.status === 'active';
 export const canContribute = (m?: Membership) => isActiveMember(m) && (m!.role === 'owner' || m!.role === 'lead' || m!.role === 'contributor');
 export const canLead = (m?: Membership) => isActiveMember(m) && (m!.role === 'owner' || m!.role === 'lead');
 export const isOwner = (m?: Membership) => isActiveMember(m) && m!.role === 'owner';
-/** Administrators control membership and archiving, but do NOT get access to a project's documents or observations. */
-export const canAdminister = (actor: AuthContext, m?: Membership) => actor.permissions.has('project:manage') || isOwner(m);
+/** Only system administrators hold cross-project governance; directors cannot automatically access private projects. */
+export const isProjectAdmin = (actor: AuthContext) => actor.permissions.has('project:manage') && actor.roles.includes('system_admin');
 
-/** Summary visibility: members (any pending state), administrators, or anyone with project:read when the project is 'internal'. */
+/** Administrators control membership and archiving, but do NOT get access to a project's documents or observations. */
+export const canAdminister = (actor: AuthContext, m?: Membership) => isProjectAdmin(actor) || isOwner(m);
+
+/** Summary visibility: members (any pending state), system project admins, or anyone with project:read when the project is 'internal'. */
 export function canSeeProject(actor: AuthContext, p: { visibility: string }, m?: Membership) {
-  if (actor.permissions.has('project:manage')) return true;
+  if (isProjectAdmin(actor)) return true;
   if (m && ['active', 'invited', 'requested'].includes(m.status)) return true;
   return p.visibility === 'internal' && actor.permissions.has('project:read');
 }

@@ -7,6 +7,8 @@ import {
   BarChart3,
   Bell,
   Building2,
+  Camera,
+  CheckCircle2,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
@@ -27,6 +29,7 @@ import {
   Settings,
   ShieldCheck,
   SlidersHorizontal,
+  Thermometer,
   Users,
   X,
 } from 'lucide-react';
@@ -90,8 +93,10 @@ const NAV_SECTIONS: NavSection[] = [
       },
       {
         id: 'collection-taxonomy',
-        label: 'Taxonomy & Review',
+        label: 'Taxonomy & QA',
         items: [
+          { to: '/digitisation', label: 'Digitisation', icon: <Camera size={15} />, perm: 'digitisation:read' },
+          { to: '/quality', label: 'Data Quality', icon: <CheckCircle2 size={15} />, perm: 'quality:read' },
           { to: '/taxonomy', label: 'Taxonomy', icon: <Microscope size={15} />, perm: 'taxon:read' },
           { to: '/identifications', label: 'ID Review Queue', icon: <CheckSquare size={15} />, perm: 'identification:review' },
         ],
@@ -105,10 +110,11 @@ const NAV_SECTIONS: NavSection[] = [
     subsections: [
       {
         id: 'operations-curation',
-        label: 'Curation & Inventory',
+        label: 'Curation & Monitoring',
         items: [
           { to: '/storage', label: 'Storage & Units', icon: <Archive size={15} />, perm: 'storage:read' },
           { to: '/conservation', label: 'Conservation', icon: <AlertTriangle size={15} />, perm: 'conservation:read' },
+          { to: '/environment', label: 'Environment', icon: <Thermometer size={15} />, perm: 'environment:read' },
         ],
       },
       {

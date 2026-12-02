@@ -5,6 +5,7 @@ export interface AuthContext {
   sessionFamilyId: string;
   email: string;
   fullName: string;
+  institutionId: string | null;
   roles: RoleCode[];
   permissions: Set<string>;
   herbariumIds: string[];

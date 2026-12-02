@@ -10,10 +10,22 @@ import type { AuthContext } from '../../types/express';
 
 const PUBLIC_COLS = ['id', 'email', 'full_name', 'status', 'institution_id', 'last_login_at', 'version', 'created_at', 'updated_at'] as const;
 
-const toDto = (u: { id: string; email: string; full_name: string; status: string; institution_id: string | null; last_login_at: Date | null; version: number; created_at: Date; updated_at: Date }, roles: string[]) => ({
+const toDto = (
+  u: { id: string; email: string; full_name: string; status: string; institution_id: string | null; last_login_at: Date | null; version: number; created_at: Date; updated_at: Date },
+  roles: string[],
+  herbariumIds: string[] = [],
+) => ({
   id: u.id, email: u.email, fullName: u.full_name, status: u.status, institutionId: u.institution_id,
-  lastLoginAt: u.last_login_at, version: u.version, createdAt: u.created_at, updatedAt: u.updated_at, roles,
+  lastLoginAt: u.last_login_at, version: u.version, createdAt: u.created_at, updatedAt: u.updated_at, roles, herbariumIds,
 });
+
+async function herbariaOf(exec: Db, userIds: string[]) {
+  const map = new Map<string, string[]>();
+  if (!userIds.length) return map;
+  const rows = await exec.selectFrom('user_herbarium_access').select(['user_id', 'herbarium_id']).where('user_id', 'in', userIds).execute();
+  for (const r of rows) map.set(r.user_id, [...(map.get(r.user_id) ?? []), r.herbarium_id]);
+  return map;
+}
 
 async function rolesOf(exec: Db, userIds: string[]) {
   const map = new Map<string, string[]>();
@@ -48,21 +60,28 @@ async function assertAnotherActiveAdmin(exec: Db, excludingUserId: string) {
   if (Number(row.n) < 1) throw businessRule('At least one active system administrator must remain');
 }
 
-export async function listUsers(q: { page: number; pageSize: number; q?: string; status?: string; role?: string }) {
+export async function listUsers(q: { page: number; pageSize: number; q?: string; status?: string; role?: string }, actor?: AuthContext) {
   let base = db.selectFrom('users');
+  if (actor && !actor.permissions.has('institution:manage') && actor.institutionId) {
+    base = base.where('institution_id', '=', actor.institutionId);
+  }
   if (q.q) base = base.where((eb) => eb.or([eb('email', 'ilike', `%${q.q}%`), eb('full_name', 'ilike', `%${q.q}%`)]));
   if (q.status) base = base.where('status', '=', q.status as 'active');
   if (q.role) base = base.where('id', 'in', db.selectFrom('user_roles as ur').innerJoin('roles as r', 'r.id', 'ur.role_id').select('ur.user_id').where('r.code', '=', q.role));
   const total = await base.select((eb) => eb.fn.countAll<string>().as('n')).executeTakeFirstOrThrow();
   const rows = await base.select([...PUBLIC_COLS]).orderBy('created_at', 'desc').limit(q.pageSize).offset(offsetOf(q)).execute();
-  const roles = await rolesOf(db, rows.map((r) => r.id));
-  return { data: rows.map((r) => toDto(r, roles.get(r.id) ?? [])), meta: pageMeta(q, Number(total.n)) };
+  const uids = rows.map((r) => r.id);
+  const [roles, herbaria] = await Promise.all([rolesOf(db, uids), herbariaOf(db, uids)]);
+  return { data: rows.map((r) => toDto(r, roles.get(r.id) ?? [], herbaria.get(r.id) ?? [])), meta: pageMeta(q, Number(total.n)) };
 }
 
-export async function getUser(id: string) {
+export async function getUser(id: string, actor?: AuthContext) {
   const u = await db.selectFrom('users').select([...PUBLIC_COLS]).where('id', '=', id).executeTakeFirst();
-  if (!u) throw notFound('User not found');
-  return toDto(u, (await rolesOf(db, [id])).get(id) ?? []);
+  if (!u || (actor && !actor.permissions.has('institution:manage') && actor.institutionId && u.institution_id !== actor.institutionId)) {
+    throw notFound('User not found');
+  }
+  const [roles, herbaria] = await Promise.all([rolesOf(db, [id]), herbariaOf(db, [id])]);
+  return toDto(u, roles.get(id) ?? [], herbaria.get(id) ?? []);
 }
 
 export async function createUser(input: CreateUserInput, actor: AuthContext, ctx: AuditCtx) {
@@ -88,9 +107,12 @@ export async function createUser(input: CreateUserInput, actor: AuthContext, ctx
 
 export async function updateUser(id: string, input: UpdateUserInput, actor: AuthContext, ctx: AuditCtx) {
   await db.transaction().execute(async (trx) => {
-    const before = await trx.selectFrom('users').select(['id', 'full_name', 'status', 'version']).where('id', '=', id).forUpdate().executeTakeFirst();
+    const before = await trx.selectFrom('users').select(['id', 'full_name', 'status', 'institution_id', 'version']).where('id', '=', id).forUpdate().executeTakeFirst();
     if (!before) throw notFound('User not found');
     if (before.version !== input.version) throw conflict('This user was modified by someone else; reload and retry');
+    if (input.institutionId !== undefined && !actor.permissions.has('institution:manage')) {
+      throw forbidden('Only an institution administrator can reassign a user institution');
+    }
     if (input.status === 'disabled' && before.status !== 'disabled') {
       if (id === actor.userId) throw businessRule('You cannot disable your own account');
       const isAdmin = (await rolesOf(trx, [id])).get(id)?.includes('system_admin');
@@ -99,15 +121,54 @@ export async function updateUser(id: string, input: UpdateUserInput, actor: Auth
     await trx.updateTable('users').set({
       ...(input.fullName !== undefined && { full_name: input.fullName }),
       ...(input.status !== undefined && { status: input.status }),
+      ...(input.institutionId !== undefined && { institution_id: input.institutionId }),
       version: sql<number>`version + 1`,
     }).where('id', '=', id).execute();
+    if (input.institutionId !== undefined && input.institutionId !== before.institution_id && input.institutionId !== null) {
+      await trx.deleteFrom('user_herbarium_access')
+        .where('user_id', '=', id)
+        .where('herbarium_id', 'not in', trx.selectFrom('herbaria').select('id').where('institution_id', '=', input.institutionId))
+        .execute();
+    }
     if (input.status === 'disabled') await revokeAllForUser(trx, id);
     await recordAudit(trx, ctx, {
       action: input.status && input.status !== before.status ? `user.${input.status === 'active' ? 'activated' : 'deactivated'}` : 'user.updated',
       entityType: 'user', entityId: id,
-      before: { fullName: before.full_name, status: before.status },
-      after: { fullName: input.fullName ?? before.full_name, status: input.status ?? before.status },
+      before: { fullName: before.full_name, status: before.status, institutionId: before.institution_id },
+      after: { fullName: input.fullName ?? before.full_name, status: input.status ?? before.status, institutionId: input.institutionId !== undefined ? input.institutionId : before.institution_id },
     });
+  });
+  return getUser(id);
+}
+
+export async function setUserHerbaria(id: string, herbariumIds: string[], actor: AuthContext, ctx: AuditCtx) {
+  const unique = [...new Set(herbariumIds)];
+  const isGlobal = actor.permissions.has('institution:manage');
+  if (!isGlobal && !actor.institutionId) {
+    throw forbidden('An assigned institution is required to manage collection access');
+  }
+  await db.transaction().execute(async (trx) => {
+    const target = await trx.selectFrom('users').select(['id', 'institution_id']).where('id', '=', id).forUpdate().executeTakeFirst();
+    if (!target) throw notFound('User not found');
+    if (!isGlobal && target.institution_id !== actor.institutionId) {
+      throw forbidden('You can only manage collection access for members of your assigned institution');
+    }
+    if (unique.length) {
+      const herbs = await trx.selectFrom('herbaria').select(['id', 'institution_id']).where('id', 'in', unique).execute();
+      if (herbs.length !== unique.length) throw badRequest('Unknown herbarium ID');
+      if (!isGlobal && herbs.some((h) => h.institution_id !== actor.institutionId)) {
+        throw forbidden('You can only assign herbaria belonging to your assigned institution');
+      }
+      if (target.institution_id && herbs.some((h) => h.institution_id !== target.institution_id)) {
+        throw businessRule('A user can only be granted access to herbaria within their assigned institution');
+      }
+    }
+    const before = (await herbariaOf(trx, [id])).get(id) ?? [];
+    await trx.deleteFrom('user_herbarium_access').where('user_id', '=', id).execute();
+    if (unique.length) {
+      await trx.insertInto('user_herbarium_access').values(unique.map((herbarium_id) => ({ user_id: id, herbarium_id }))).execute();
+    }
+    await recordAudit(trx, ctx, { action: 'user.herbaria_changed', entityType: 'user', entityId: id, before: { herbariumIds: before }, after: { herbariumIds: unique } });
   });
   return getUser(id);
 }

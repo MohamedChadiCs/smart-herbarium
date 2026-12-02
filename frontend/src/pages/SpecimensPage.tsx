@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Download, Plus, Printer, QrCode, Search } from 'lucide-react';
-import { VISIBILITIES } from '@herbarium/shared';
+import { DIGITISATION_STAGE_LABELS, DIGITISATION_STAGES, VISIBILITIES, type DigitisationStage } from '@herbarium/shared';
 import { api, triggerDownload } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { ScanCodeModal } from '../components/ScanCodeModal';
@@ -21,6 +21,7 @@ interface SpecimenRow {
   recordStatus: string;
   availability: string;
   physicalCondition: string | null;
+  digitisationStatus?: DigitisationStage;
   mainPhotoId: string | null;
 }
 
@@ -32,6 +33,7 @@ export function SpecimensPage() {
   const [q, setQ] = useState(searchParams.get('q') ?? '');
   const [recordStatus, setRecordStatus] = useState(searchParams.get('recordStatus') ?? 'active');
   const [identification, setIdentification] = useState(searchParams.get('identification') ?? '');
+  const [digitisationStatus, setDigitisationStatus] = useState(searchParams.get('digitisationStatus') ?? '');
   const [visibility, setVisibility] = useState(searchParams.get('visibility') ?? '');
   const [sort, setSort] = useState(searchParams.get('sort') ?? 'accession');
   const [order, setOrder] = useState<'asc' | 'desc'>((searchParams.get('order') as 'asc' | 'desc') ?? 'desc');
@@ -47,6 +49,7 @@ export function SpecimensPage() {
     q: q.trim() || undefined,
     recordStatus,
     identification: identification || undefined,
+    digitisationStatus: digitisationStatus || undefined,
     visibility: visibility || undefined,
     sort,
     order,
@@ -74,7 +77,7 @@ export function SpecimensPage() {
     return () => {
       active = false;
     };
-  }, [q, recordStatus, identification, visibility, sort, order, page]);
+  }, [q, recordStatus, identification, digitisationStatus, visibility, sort, order, page]);
 
   const applySearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,20 +171,35 @@ export function SpecimensPage() {
             </label>
 
             <label className="field">
-              <span className="field-label">Identification</span>
-              <select
-                className="select"
-                value={identification}
-                onChange={(e) => {
-                  setIdentification(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <option value="">All states</option>
-                <option value="identified">Identified</option>
-                <option value="pending">Pending review</option>
-                <option value="unidentified">Unidentified</option>
-              </select>
+              <span className="field-label">Identification &amp; Digitisation</span>
+              <div className="row">
+                <select
+                  className="select"
+                  value={identification}
+                  onChange={(e) => {
+                    setIdentification(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">All ID states</option>
+                  <option value="identified">Identified</option>
+                  <option value="pending">Pending review</option>
+                  <option value="unidentified">Unidentified</option>
+                </select>
+                <select
+                  className="select"
+                  value={digitisationStatus}
+                  onChange={(e) => {
+                    setDigitisationStatus(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">All digitisation</option>
+                  {DIGITISATION_STAGES.map((st) => (
+                    <option key={st} value={st}>{DIGITISATION_STAGE_LABELS[st]}</option>
+                  ))}
+                </select>
+              </div>
             </label>
 
             <label className="field">
@@ -257,6 +275,7 @@ export function SpecimensPage() {
                   <th>Scientific Name</th>
                   <th>Family</th>
                   <th>Collection</th>
+                  <th>Digitisation</th>
                   <th>Availability</th>
                   <th>Visibility</th>
                 </tr>
@@ -321,6 +340,13 @@ export function SpecimensPage() {
                     <td>
                       <div>{r.region ?? r.locality ?? '—'}</div>
                       {r.collectionDate && <div className="text-sm muted mono">{r.collectionDate}</div>}
+                    </td>
+                    <td>
+                      {r.digitisationStatus ? (
+                        <Badge tone={r.digitisationStatus === 'published' || r.digitisationStatus === 'digitised' ? 'green' : r.digitisationStatus === 'metadata_verification' ? 'amber' : r.digitisationStatus === 'not_digitised' ? 'slate' : 'blue'}>
+                          {DIGITISATION_STAGE_LABELS[r.digitisationStatus] ?? r.digitisationStatus}
+                        </Badge>
+                      ) : '—'}
                     </td>
                     <td>
                       <Badge tone={availabilityTone(r.availability)}>

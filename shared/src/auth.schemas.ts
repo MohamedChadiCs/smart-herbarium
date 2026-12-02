@@ -22,11 +22,16 @@ export const createUserSchema = z.object({
 export const updateUserSchema = z.object({
   fullName: z.string().trim().min(2).max(150).optional(),
   status: z.enum(['active', 'disabled']).optional(),
+  institutionId: z.string().uuid().nullable().optional(),
   version: z.number().int().positive(),
 }).strict();
 
 export const setRolesSchema = z.object({
   roleCodes: z.array(roleCodeSchema).min(1).max(ROLE_CODES.length),
+}).strict();
+
+export const setUserHerbariaSchema = z.object({
+  herbariumIds: z.array(z.string().uuid()).max(100),
 }).strict();
 
 export type LoginInput = z.infer<typeof loginSchema>;

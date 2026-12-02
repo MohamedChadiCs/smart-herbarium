@@ -69,7 +69,7 @@ export async function createObservation(input: Create, actor: AuthContext, ctx: 
 
 export async function listObservations(actor: AuthContext, q: { page: number; pageSize: number; specimenId?: string; projectId?: string; status?: string; category?: string; mine?: boolean }) {
   let b = base(db).where(sql<boolean>`(
-      o.author_id = ${actor.userId}
+      (o.project_id IS NULL AND o.author_id = ${actor.userId})
       OR (o.project_id IS NULL AND s.herbarium_id IN (${actor.herbariumIds.length ? sql.join(actor.herbariumIds) : sql`NULL`}))
       OR o.project_id IN (SELECT project_id FROM project_members WHERE user_id = ${actor.userId} AND status = 'active'))`);
   if (q.specimenId) b = b.where('o.specimen_id', '=', q.specimenId);

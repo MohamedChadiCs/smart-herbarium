@@ -15,7 +15,19 @@ export function ExportsPage() {
   const [herbaria, setHerbaria] = useState<Herbarium[]>([]);
   const [herbariumId, setHerbariumId] = useState('');
   const [scope, setScope] = useState<'public' | 'all'>('public');
-  const [validation, setValidation] = useState<{ considered: number; valid: number; skipped: number } | null>(null);
+  const [strictQuality, setStrictQuality] = useState(true);
+  const [validation, setValidation] = useState<{
+    considered: number;
+    valid: number;
+    skipped: number;
+    issues?: { accessionCode: string; problem: string }[];
+    qualitySummary?: {
+      missingCollectionDate: number;
+      missingCollector: number;
+      missingCoordinates: number;
+      withCoreErrors: number;
+    };
+  } | null>(null);
   const [mappingNotes, setMappingNotes] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -44,6 +56,7 @@ export function ExportsPage() {
         herbariumId,
         scope,
         format: 'validate',
+        strictQuality: strictQuality ? 'true' : 'false',
       });
       setValidation(res.data);
     } catch (err) {
@@ -76,27 +89,52 @@ export function ExportsPage() {
               <option value="all">All accessible records</option>
             </select>
           </label>
+          <label className="row text-sm" style={{ cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={strictQuality}
+              onChange={(e) => setStrictQuality(e.target.checked)}
+            />
+            <span>Enforce scientific quality gate (exclude records missing collection date, collector, or valid coordinates)</span>
+          </label>
           <div className="row" style={{ flexWrap: 'wrap' }}>
             <button className="btn btn-secondary" onClick={() => void validate()}>
               <CheckCircle2 size={15} /> Validate Dataset
             </button>
             <button
               className="btn btn-secondary"
-              onClick={() => void triggerDownload('/exports/darwin-core', 'occurrence.csv', { query: { herbariumId, scope, format: 'csv' } })}
+              onClick={() => void triggerDownload('/exports/darwin-core', 'occurrence.csv', { query: { herbariumId, scope, format: 'csv', strictQuality: strictQuality ? 'true' : 'false' } })}
             >
               <Download size={15} /> Download CSV
             </button>
             <button
               className="btn btn-primary"
-              onClick={() => void triggerDownload('/exports/darwin-core', 'darwin-core-archive.zip', { query: { herbariumId, scope, format: 'archive' } })}
+              onClick={() => void triggerDownload('/exports/darwin-core', 'darwin-core-archive.zip', { query: { herbariumId, scope, format: 'archive', strictQuality: strictQuality ? 'true' : 'false' } })}
             >
               <Download size={15} /> Download DwC-A ZIP
             </button>
           </div>
 
           {validation && (
-            <div className="alert alert-info">
-              Considered: <strong>{validation.considered}</strong> · Valid: <strong>{validation.valid}</strong> · Skipped: <strong>{validation.skipped}</strong>
+            <div className="stack" style={{ gap: 8 }}>
+              <div className="alert alert-info">
+                Considered: <strong>{validation.considered}</strong> · Valid: <strong>{validation.valid}</strong> · Skipped: <strong>{validation.skipped}</strong>
+              </div>
+              {validation.qualitySummary && (
+                <div className="text-sm muted">
+                  Quality summary: {validation.qualitySummary.withCoreErrors} record(s) with core errors ·{' '}
+                  {validation.qualitySummary.missingCollectionDate} missing date ·{' '}
+                  {validation.qualitySummary.missingCollector} missing collector ·{' '}
+                  {validation.qualitySummary.missingCoordinates} missing coordinates
+                </div>
+              )}
+              {validation.issues && validation.issues.length > 0 && (
+                <div className="text-sm" style={{ maxHeight: 160, overflowY: 'auto' }}>
+                  {validation.issues.slice(0, 10).map((iss, i) => (
+                    <div key={i} className="mono">{iss.accessionCode}: {iss.problem}</div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

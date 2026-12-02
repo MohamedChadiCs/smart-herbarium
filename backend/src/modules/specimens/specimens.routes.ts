@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { archiveSchema, FILE_ROLES, specimenCreateSchema, specimenUpdateSchema, VISIBILITIES } from '@herbarium/shared';
+import { archiveSchema, DIGITISATION_STAGES, FILE_ROLES, specimenCreateSchema, specimenUpdateSchema, VISIBILITIES } from '@herbarium/shared';
 import { env } from '../../config/env';
 import { authenticate } from '../../middleware/authenticate';
 import { requirePermission } from '../../middleware/authorize';
@@ -16,6 +16,8 @@ import * as dupes from '../duplicates/duplicates.service';
 import { specimenDuplicatesRouter } from '../duplicates/duplicates.routes';
 import { specimenStorageRouter } from '../storage/storage.routes';
 import { specimenConservationRouter } from '../conservation/conservation.routes';
+import { specimenDigitisationRouter } from '../digitisation/digitisation.routes';
+import { specimenQualityRouter } from '../quality/quality.routes';
 
 const id = z.object({ id: z.string().uuid() });
 const listQuery = paginationSchema.extend({
@@ -23,6 +25,7 @@ const listQuery = paginationSchema.extend({
   herbariumId: z.string().uuid().optional(), familyId: z.string().uuid().optional(), genusId: z.string().uuid().optional(), taxonId: z.string().uuid().optional(),
   recordStatus: z.enum(['active', 'archived', 'all']).default('active'),
   identification: z.enum(['identified', 'pending', 'unidentified']).optional(),
+  digitisationStatus: z.enum(DIGITISATION_STAGES).optional(),
   visibility: z.enum(VISIBILITIES).optional(),
   collectedFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), collectedTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   region: z.string().trim().max(100).optional(),
@@ -65,6 +68,8 @@ specimensRouter.use('/:id/identifications', specimenIdentificationsRouter);
 specimensRouter.use('/:id', specimenDuplicatesRouter);
 specimensRouter.use('/:id', specimenStorageRouter);
 specimensRouter.use('/:id', specimenConservationRouter);
+specimensRouter.use('/:id', specimenDigitisationRouter);
+specimensRouter.use('/:id', specimenQualityRouter);
 
 // codes and labels
 const scheme = z.enum(['qr', 'code128']);

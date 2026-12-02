@@ -33,6 +33,8 @@ export const CHECKS: IntegrityCheck[] = [
   { id: 'observation-review-fields', description: 'Reviewed observations record who reviewed them', query: q(sql`SELECT id::text FROM observations WHERE verification_status <> 'unverified' AND reviewed_by IS NULL`) },
   { id: 'orphan-files', description: 'Every stored file is attached to a specimen, project or observation', query: q(sql`SELECT f.id::text id FROM files f WHERE NOT EXISTS (SELECT 1 FROM specimen_files x WHERE x.file_id = f.id) AND NOT EXISTS (SELECT 1 FROM project_files x WHERE x.file_id = f.id) AND NOT EXISTS (SELECT 1 FROM observation_files x WHERE x.file_id = f.id)`) },
   { id: 'live-session-for-disabled-user', description: 'Disabled users have no live sessions', query: q(sql`SELECT s.id::text id FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.status <> 'active' AND s.revoked_at IS NULL AND s.expires_at > now()`) },
+  { id: 'digitisation-verified-not-self', description: 'Verified digitisation submissions were not verified by their submitter', query: q(sql`SELECT id::text id FROM specimens WHERE digitisation_submitted_by IS NOT NULL AND digitisation_verified_by IS NOT NULL AND digitisation_submitted_by = digitisation_verified_by`) },
+  { id: 'env-reading-unit-herbarium-match', description: 'Environmental readings for a storage unit belong to the unit herbarium', query: q(sql`SELECT r.id::text id FROM environmental_readings r JOIN storage_units u ON u.id = r.storage_unit_id WHERE r.herbarium_id <> u.herbarium_id`) },
 ];
 
 export async function runIntegrityChecks(exec: Db = db): Promise<Violation[]> {

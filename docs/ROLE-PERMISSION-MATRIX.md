@@ -14,6 +14,7 @@ Permissions are necessary, not sufficient: scope (herbarium access, project memb
 | `role:assign` | x |  |  |  |  |  |
 | `institution:read` | x | x |  |  |  |  |
 | `institution:manage` | x |  |  |  |  |  |
+| `collection:manage` |  | x |  |  |  |  |
 | `audit:read` | x | x |  |  |  |  |
 | `setting:read` | x | x |  |  |  |  |
 | `setting:manage` | x |  |  |  |  |  |
@@ -24,6 +25,10 @@ Permissions are necessary, not sufficient: scope (herbarium access, project memb
 | `specimen:move` |  |  |  |  | x |  |
 | `specimen:export` |  | x | x |  |  |  |
 | `specimen:publish` |  | x | x |  |  |  |
+| `digitisation:read` | x | x | x | x | x | x |
+| `digitisation:manage` |  |  | x |  | x |  |
+| `digitisation:verify` |  | x | x |  |  |  |
+| `digitisation:publish` |  | x | x |  |  |  |
 | `code:manage` |  |  |  |  | x |  |
 | `label:print` |  |  |  |  | x |  |
 | `taxon:read` |  | x | x | x | x | x |
@@ -38,7 +43,7 @@ Permissions are necessary, not sufficient: scope (herbarium access, project memb
 | `loan:process` |  |  |  |  | x |  |
 | `project:read` | x | x | x | x |  | x |
 | `project:create` |  |  | x | x |  |  |
-| `project:manage` | x | x |  |  |  |  |
+| `project:manage` | x |  |  |  |  |  |
 | `observation:create` |  |  | x | x |  | x |
 | `observation:standalone` |  |  | x | x |  |  |
 | `observation:review` |  |  | x |  |  |  |
@@ -49,3 +54,7 @@ Permissions are necessary, not sufficient: scope (herbarium access, project memb
 | `dataset:export` |  | x | x | x |  |  |
 | `conservation:read` |  | x | x |  | x |  |
 | `conservation:manage` |  |  |  |  | x |  |
+| `environment:read` |  | x | x |  | x |  |
+| `environment:manage` |  |  |  |  | x |  |
+| `quality:read` | x | x | x | x | x |  |
+| `quality:validate` |  | x | x |  | x |  |

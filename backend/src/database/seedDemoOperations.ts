@@ -3,6 +3,9 @@ import { actorFor, ctxOf } from './seedDemoSpecimens';
 import * as storage from '../modules/storage/storage.service';
 import * as loans from '../modules/loans/loans.service';
 import * as conservation from '../modules/conservation/conservation.service';
+import * as digitisation from '../modules/digitisation/digitisation.service';
+import * as environment from '../modules/conservation/environment.service';
+import * as quality from '../modules/quality/quality.service';
 
 /** DEMONSTRATION DATA: shelving, loans and conservation records around the demo specimens. Not real inventory. */
 export async function seedDemoOperations(): Promise<{ skipped: boolean }> {
@@ -44,5 +47,55 @@ export async function seedDemoOperations(): Promise<{ skipped: boolean }> {
   await conservation.createRecord({ specimenId: pick(6), kind: 'damage_report', damageCategory: 'mould', description: 'Surface mould (demo)' }, tech, c);
   await conservation.resolveDamage(d1.id, tech, c);
   await conservation.createRecord({ specimenId: pick(7), kind: 'inspection', condition: 'critical', recommendations: 'Remount and re-mount urgently (demo)' }, tech, c);
+
+  await seedDemoWorkflowsAndMonitoring(H);
   return { skipped: false };
+}
+
+/** Idempotently seeds digitisation stages, environmental readings/alerts, and quality checks for existing demo data. */
+export async function seedDemoWorkflowsAndMonitoring(herbariumId?: string) {
+  const tech = await actorFor(db, 'technician@demo.example');
+  const bot = await actorFor(db, 'botanist@demo.example');
+  const H = herbariumId ?? tech.herbariumIds[0];
+  if (!H) return;
+  const cTech = ctxOf(tech);
+  const cBot = ctxOf(bot);
+
+  const hasEnv = await db.selectFrom('environmental_readings').select('id').where('herbarium_id', '=', H).limit(1).executeTakeFirst();
+  if (!hasEnv) {
+    const room = await db.selectFrom('storage_units').select('id').where('herbarium_id', '=', H).where('code', '=', 'DEMO-ROOM').executeTakeFirst();
+    const cab1 = await db.selectFrom('storage_units').select('id').where('herbarium_id', '=', H).where('code', '=', 'C1').executeTakeFirst();
+    await environment.recordReading(
+      { herbariumId: H, storageUnitId: room?.id ?? null, temperatureC: 19.4, humidityPct: 44.5, storageCondition: 'optimal', notes: 'Routine vault check (demo)' },
+      tech,
+      cTech,
+    );
+    if (cab1) {
+      await environment.recordReading(
+        { herbariumId: H, storageUnitId: cab1.id, temperatureC: 24.8, humidityPct: 67.2, storageCondition: 'suboptimal', notes: 'Elevated humidity detected near exterior wall (demo)' },
+        tech,
+        cTech,
+      );
+    }
+  }
+
+  const progressed = await db.selectFrom('specimen_digitisation_history').select('id').limit(1).executeTakeFirst();
+  if (!progressed) {
+    const specs = await db.selectFrom('specimens').select('id').where('herbarium_id', '=', H).where('record_status', '=', 'active').orderBy('accession_code').execute();
+    for (const [idx, s] of specs.entries()) {
+      const targetGroup = idx % 6;
+      if (targetGroup === 0) continue; // stays not_digitised
+      await digitisation.transition(s.id, 'pending_digitisation', 'Queued for demo imaging', tech, cTech);
+      if (targetGroup === 1) continue;
+      await digitisation.transition(s.id, 'photographing', 'In imaging booth', tech, cTech);
+      if (targetGroup === 2) continue;
+      await digitisation.transition(s.id, 'metadata_verification', 'Imaging complete; submitted for QA', tech, cTech);
+      if (targetGroup === 3) continue;
+      await digitisation.transition(s.id, 'digitised', 'Metadata verified by botanist', bot, cBot);
+      if (targetGroup === 4) continue;
+      await digitisation.transition(s.id, 'published', 'Published to institutional portal', bot, cBot);
+    }
+  }
+
+  await quality.validateBatch({ herbariumId: H }, bot, cBot);
 }

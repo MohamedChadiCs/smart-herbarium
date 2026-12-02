@@ -54,5 +54,5 @@ authRouter.get('/me', authenticate, async (req, res) => {
           location: ((h.settings as Record<string, unknown> | null)?.location as Record<string, unknown> | undefined) ?? null,
         }))
     : [];
-  res.json({ data: { id: a.userId, email: a.email, fullName: a.fullName, roles: a.roles, permissions: [...a.permissions].sort(), herbariumIds: a.herbariumIds, herbaria } });
+  res.json({ data: { id: a.userId, email: a.email, fullName: a.fullName, institutionId: a.institutionId, roles: a.roles, permissions: [...a.permissions].sort(), herbariumIds: a.herbariumIds, herbaria } });
 });

@@ -3,8 +3,8 @@ import { sql } from 'kysely';
 import { z } from 'zod';
 import { db } from '../../database/db';
 import { authenticate } from '../../middleware/authenticate';
-import { requirePermission } from '../../middleware/authorize';
-import { conflict, notFound } from '../../utils/errors';
+import { requireAnyPermission, requirePermission } from '../../middleware/authorize';
+import { conflict, forbidden, notFound } from '../../utils/errors';
 import { ctxOf, recordAudit } from '../audit/audit.service';
 
 const code = z.string().trim().regex(/^[A-Z0-9_-]{2,20}$/, 'Use 2-20 characters: A-Z, 0-9, _ or -');
@@ -43,8 +43,13 @@ const jsonb = (v: unknown) => sql`${JSON.stringify(v)}::jsonb` as never;
 export const institutionsRouter = Router();
 institutionsRouter.use(authenticate);
 
-institutionsRouter.get('/', requirePermission('institution:read'), async (_req, res) => {
-  const rows = await db.selectFrom('institutions').select(['id', 'name', 'code', 'is_active', 'settings']).orderBy('name').execute();
+institutionsRouter.get('/', requirePermission('institution:read'), async (req, res) => {
+  const actor = req.auth!;
+  let q = db.selectFrom('institutions').select(['id', 'name', 'code', 'is_active', 'settings']).orderBy('name');
+  if (!actor.permissions.has('institution:manage') && actor.institutionId) {
+    q = q.where('id', '=', actor.institutionId);
+  }
+  const rows = await q.execute();
   res.json({ data: rows.map(instDto) });
 });
 institutionsRouter.post('/', requirePermission('institution:manage'), async (req, res) => {
@@ -76,13 +81,26 @@ institutionsRouter.patch('/:id', requirePermission('institution:manage'), async 
 export const herbariaRouter = Router();
 herbariaRouter.use(authenticate);
 herbariaRouter.get('/', requirePermission('institution:read'), async (req, res) => {
+  const actor = req.auth!;
   const q = z.object({ institutionId: z.string().uuid().optional() }).parse(req.query);
   let query = db.selectFrom('herbaria').select(['id', 'institution_id', 'name', 'code', 'accession_prefix', 'is_active', 'settings']).orderBy('name');
-  if (q.institutionId) query = query.where('institution_id', '=', q.institutionId);
+  if (!actor.permissions.has('institution:manage') && actor.institutionId) {
+    if (q.institutionId && q.institutionId !== actor.institutionId) {
+      throw forbidden('You can only access collections within your assigned institution');
+    }
+    query = query.where('institution_id', '=', actor.institutionId);
+  } else if (q.institutionId) {
+    query = query.where('institution_id', '=', q.institutionId);
+  }
   res.json({ data: (await query.execute()).map(herbDto) });
 });
-herbariaRouter.post('/', requirePermission('institution:manage'), async (req, res) => {
+herbariaRouter.post('/', requireAnyPermission('institution:manage', 'collection:manage'), async (req, res) => {
+  const actor = req.auth!;
   const b = herbariumCreate.parse(req.body);
+  if (!actor.permissions.has('institution:manage')) {
+    if (!actor.institutionId) throw forbidden('An assigned institution is required to manage collections');
+    if (b.institutionId !== actor.institutionId) throw forbidden('You can only manage collections within your assigned institution');
+  }
   try {
     const row = await db.transaction().execute(async (trx) => {
       const inst = await trx.selectFrom('institutions').select('id').where('id', '=', b.institutionId).executeTakeFirst();
@@ -90,17 +108,26 @@ herbariaRouter.post('/', requirePermission('institution:manage'), async (req, re
       const settings = jsonb(b.location ? { location: b.location } : {});
       const r = await trx.insertInto('herbaria').values({ institution_id: b.institutionId, name: b.name, code: b.code, accession_prefix: b.accessionPrefix, settings })
         .returning(['id', 'institution_id', 'name', 'code', 'accession_prefix', 'is_active', 'settings']).executeTakeFirstOrThrow();
+      if (!actor.permissions.has('institution:manage')) {
+        await trx.insertInto('user_herbarium_access').values({ user_id: actor.userId, herbarium_id: r.id }).onConflict((oc) => oc.doNothing()).execute();
+      }
       await recordAudit(trx, ctxOf(req), { action: 'herbarium.created', entityType: 'herbarium', entityId: r.id, after: herbDto(r) });
       return herbDto(r);
     });
     res.status(201).json({ data: row });
   } catch (err) { throw dupe(err) ? conflict('Herbarium code already exists in this institution') : err; }
 });
-herbariaRouter.patch('/:id', requirePermission('institution:manage'), async (req, res) => {
+herbariaRouter.patch('/:id', requireAnyPermission('institution:manage', 'collection:manage'), async (req, res) => {
+  const actor = req.auth!;
   const { id: hid } = id.parse(req.params); const b = herbariumPatch.parse(req.body);
   const row = await db.transaction().execute(async (trx) => {
-    const before = await trx.selectFrom('herbaria').select(['id', 'name', 'is_active', 'settings']).where('id', '=', hid).forUpdate().executeTakeFirst();
+    const before = await trx.selectFrom('herbaria').select(['id', 'institution_id', 'name', 'is_active', 'settings']).where('id', '=', hid).forUpdate().executeTakeFirst();
     if (!before) throw notFound('Herbarium not found');
+    if (!actor.permissions.has('institution:manage')) {
+      if (!actor.institutionId || before.institution_id !== actor.institutionId) {
+        throw forbidden('You can only manage collections within your assigned institution');
+      }
+    }
     const nextSettings = b.location !== undefined ? jsonb({ ...(before.settings as Record<string, unknown>), location: b.location }) : undefined;
     const r = await trx.updateTable('herbaria').set({ ...(b.name && { name: b.name }), ...(b.isActive !== undefined && { is_active: b.isActive }), ...(nextSettings !== undefined && { settings: nextSettings }) })
       .where('id', '=', hid).returning(['id', 'institution_id', 'name', 'code', 'accession_prefix', 'is_active', 'settings']).executeTakeFirstOrThrow();

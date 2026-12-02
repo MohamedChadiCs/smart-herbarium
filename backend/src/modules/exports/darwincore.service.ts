@@ -28,7 +28,7 @@ export const LICENSES = { 'CC0-1.0': 'https://creativecommons.org/publicdomain/z
 const REQUIRED: TermName[] = ['occurrenceID', 'basisOfRecord', 'scientificName'];
 const GENERALISED_UNCERTAINTY_M = 8000; // half-diagonal of a 0.1 degree cell is under 8 km
 
-export interface DwcOptions { herbariumId: string; scope: 'public' | 'all'; license?: keyof typeof LICENSES }
+export interface DwcOptions { herbariumId: string; scope: 'public' | 'all'; license?: keyof typeof LICENSES; strictQuality?: boolean }
 type Rec = Partial<Record<TermName, string | number | null>>;
 
 async function load(actor: AuthContext, o: DwcOptions) {
@@ -76,9 +76,31 @@ export async function build(actor: AuthContext, o: DwcOptions) {
     const missing = REQUIRED.filter((t) => rec[t] === null || rec[t] === undefined || rec[t] === '');
     if (missing.length) { issues.push({ accessionCode: r.accession_code, problem: `Missing required term(s): ${missing.join(', ')}` }); continue; }
     if (rec.eventDate && !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(String(rec.eventDate))) { issues.push({ accessionCode: r.accession_code, problem: 'eventDate is not ISO 8601' }); continue; }
+    if (o.strictQuality) {
+      const qProblems: string[] = [];
+      if (!r.d) qProblems.push('missing collection date');
+      if (!r.collectors?.length) qProblems.push('missing collector');
+      if (r.lat != null && r.lon != null && r.lat === 0 && r.lon === 0) qProblems.push('invalid (0, 0) coordinates');
+      if (qProblems.length) { issues.push({ accessionCode: r.accession_code, problem: `Scientific quality gate: ${qProblems.join(', ')}` }); continue; }
+    }
     records.push(rec);
   }
-  return { institution: h.institution, herbarium: h.name, records, issues, totalConsidered: rows.length };
+  const missingDate = rows.filter((r) => !r.d).length;
+  const missingCollector = rows.filter((r) => !r.collectors?.length).length;
+  const missingCoords = rows.filter((r) => r.lat == null || r.lon == null).length;
+  return {
+    institution: h.institution,
+    herbarium: h.name,
+    records,
+    issues,
+    totalConsidered: rows.length,
+    qualitySummary: {
+      missingCollectionDate: missingDate,
+      missingCollector,
+      missingCoordinates: missingCoords,
+      withCoreErrors: rows.filter((r) => !r.d || !r.collectors?.length || (r.lat === 0 && r.lon === 0)).length,
+    },
+  };
 }
 
 const cols = TERMS.map(([t]) => t);

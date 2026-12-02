@@ -96,10 +96,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       const { seedDemoSpecimens } = await import('./seedDemoSpecimens');
       const r = await seedDemoSpecimens();
       console.log(r.skipped ? 'Demo specimens already present' : `Created ${r.created} demonstration specimens`);
-      const { seedDemoOperations } = await import('./seedDemoOperations');
+      const { seedDemoOperations, seedDemoWorkflowsAndMonitoring } = await import('./seedDemoOperations');
       const { seedDemoResearch } = await import('./seedDemoResearch');
       console.log((await seedDemoResearch()).skipped ? 'Demo research project already present' : 'Created demonstration research project');
-      console.log((await seedDemoOperations()).skipped ? 'Demo storage and loans already present' : 'Created demonstration storage, loans and conservation records');
+      const opsRes = await seedDemoOperations();
+      console.log(opsRes.skipped ? 'Demo storage and loans already present' : 'Created demonstration storage, loans and conservation records');
+      if (opsRes.skipped) await seedDemoWorkflowsAndMonitoring();
     }
     console.log('Seed complete');
   })().catch((e) => { console.error(e); process.exit(1); }).finally(() => pool.end());

@@ -30,6 +30,8 @@ import { reportsRouter } from './modules/reports/reports.routes';
 import { searchRouter } from './modules/search/search.routes';
 import { exportsRouter } from './modules/exports/exports.routes';
 import { duplicateCheckRouter } from './modules/duplicates/duplicates.routes';
+import { digitisationRouter } from './modules/digitisation/digitisation.routes';
+import { qualityRouter } from './modules/quality/quality.routes';
 
 export function buildApp() {
   const app = express();
@@ -77,6 +79,8 @@ export function buildApp() {
   v1.use('/reports', reportsRouter);
   v1.use('/search', searchRouter);
   v1.use('/exports', exportsRouter);
+  v1.use('/digitisation', digitisationRouter);
+  v1.use('/quality', qualityRouter);
   app.use('/api/v1', v1);
 
   app.use(notFoundHandler);

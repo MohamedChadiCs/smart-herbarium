@@ -45,7 +45,7 @@ export const revokeAllForUser = (exec: Db, userId: string) =>
 
 /** Returns null unless the user is active AND the login family still has a live session. */
 export async function loadAuthContext(userId: string, familyId: string): Promise<AuthContext | null> {
-  const user = await db.selectFrom('users').select(['id', 'email', 'full_name', 'status', 'locked_until'])
+  const user = await db.selectFrom('users').select(['id', 'email', 'full_name', 'status', 'locked_until', 'institution_id'])
     .where('id', '=', userId).executeTakeFirst();
   if (!user || user.status !== 'active') return null;
   const live = await db.selectFrom('sessions').select('id').where('family_id', '=', familyId)
@@ -56,10 +56,18 @@ export async function loadAuthContext(userId: string, familyId: string): Promise
   const perms = await db.selectFrom('user_roles as ur').innerJoin('role_permissions as rp', 'rp.role_id', 'ur.role_id')
     .innerJoin('permissions as p', 'p.id', 'rp.permission_id').select('p.code').distinct()
     .where('ur.user_id', '=', userId).execute();
-  const herb = await db.selectFrom('user_herbarium_access').select('herbarium_id').where('user_id', '=', userId).execute();
+  const permSet = new Set(perms.map((p) => p.code));
+  // Users assigned to an institution may only hold herbarium access belonging to that institution (unless system-wide admin).
+  let herbQ = db.selectFrom('user_herbarium_access as uha').innerJoin('herbaria as h', 'h.id', 'uha.herbarium_id')
+    .select('uha.herbarium_id').where('uha.user_id', '=', userId).where('h.is_active', '=', true);
+  if (user.institution_id && !permSet.has('institution:manage')) {
+    herbQ = herbQ.where('h.institution_id', '=', user.institution_id);
+  }
+  const herb = await herbQ.execute();
   return {
     userId: user.id, sessionFamilyId: familyId, email: user.email, fullName: user.full_name,
-    roles: roles.map((r) => r.code as RoleCode), permissions: new Set(perms.map((p) => p.code)),
+    institutionId: user.institution_id,
+    roles: roles.map((r) => r.code as RoleCode), permissions: permSet,
     herbariumIds: herb.map((h) => h.herbarium_id),
   };
 }

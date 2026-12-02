@@ -26,7 +26,9 @@ const detailQuery = (exec: Db) => exec.selectFrom('specimens as s')
     's.id', 's.herbarium_id', 's.accession_code', 's.field_number', 's.common_name', 's.description', 's.morphology',
     's.preservation_method', 's.preservation_date', 's.physical_condition', 's.damage_observations', 's.conservation_notes',
     's.last_inspection_date', 's.visibility', 's.restricted_coordinates', 's.record_status', 's.archived_at', 's.archive_reason',
-    's.availability', 's.version', 's.created_at', 's.updated_at', 's.collection_event_id', 's.owner_id',
+    's.availability', 's.digitisation_status', 's.digitisation_submitted_by', 's.digitisation_submitted_at', 's.digitisation_verified_at',
+    's.digitisation_published_at', 's.digitisation_notes',
+    's.version', 's.created_at', 's.updated_at', 's.collection_event_id', 's.owner_id',
     'h.name as herbarium_name', 'ce.event_date', 'ce.locality', 'ce.region', 'ce.habitat', 'ce.altitude_m',
     'ce.coordinate_uncertainty_m', 'ce.environmental_notes',
     't.id as taxon_id', 't.scientific_name', 't.authorship as taxon_authorship', 'f.scientific_name as family', 'g.scientific_name as genus',
@@ -152,7 +154,17 @@ function toDto(r: DetailRow, actor: AuthContext) {
     } : null,
     preservation: { method: r.preservation_method, date: r.preservation_date, physicalCondition: r.physical_condition, damageObservations: r.damage_observations, conservationNotes: r.conservation_notes, lastInspectionDate: r.last_inspection_date },
     visibility: r.visibility, restrictedCoordinates: r.restricted_coordinates, recordStatus: r.record_status, archivedAt: r.archived_at, archiveReason: r.archive_reason,
-    availability: r.availability, version: r.version, createdAt: r.created_at, updatedAt: r.updated_at,
+    availability: r.availability,
+    digitisationStatus: r.digitisation_status,
+    digitisation: {
+      stage: r.digitisation_status,
+      submittedById: r.digitisation_submitted_by,
+      submittedAt: r.digitisation_submitted_at,
+      verifiedAt: r.digitisation_verified_at,
+      publishedAt: r.digitisation_published_at,
+      notes: r.digitisation_notes,
+    },
+    version: r.version, createdAt: r.created_at, updatedAt: r.updated_at,
   };
 }
 
@@ -195,7 +207,8 @@ export async function getSpecimen(id: string, actor: AuthContext) {
 
 export interface ListQuery {
   page: number; pageSize: number; q?: string; herbariumId?: string; familyId?: string; genusId?: string; taxonId?: string;
-  recordStatus: 'active' | 'archived' | 'all'; identification?: 'identified' | 'pending' | 'unidentified'; visibility?: string;
+  recordStatus: 'active' | 'archived' | 'all'; identification?: 'identified' | 'pending' | 'unidentified';
+  digitisationStatus?: string; visibility?: string;
   collectedFrom?: string; collectedTo?: string; region?: string; sort: string; order: 'asc' | 'desc';
 }
 
@@ -217,6 +230,7 @@ function listBase(actor: AuthContext, q: ListQuery) {
   if (q.genusId) b = b.where('t.genus_id', '=', q.genusId);
   if (q.taxonId) b = b.where('i.taxon_id', '=', q.taxonId);
   if (q.visibility) b = b.where('s.visibility', '=', q.visibility as 'public');
+  if (q.digitisationStatus) b = b.where('s.digitisation_status', '=', q.digitisationStatus as 'not_digitised');
   if (q.collectedFrom) b = b.where('ce.event_date', '>=', q.collectedFrom);
   if (q.collectedTo) b = b.where('ce.event_date', '<=', q.collectedTo);
   if (q.region) b = b.where('ce.region', 'ilike', `%${escLike(q.region)}%`);
@@ -245,13 +259,13 @@ const SORTS: Record<string, Expression<unknown>> = {
 export async function listSpecimens(actor: AuthContext, q: ListQuery) {
   const base = listBase(actor, q);
   const total = await base.select((eb) => eb.fn.countAll<string>().as('n')).executeTakeFirstOrThrow();
-  const rows = await base.select(['s.id', 's.accession_code', 's.common_name', 's.visibility', 's.record_status', 's.availability', 's.physical_condition', 's.herbarium_id', 'h.name as herbarium',
+  const rows = await base.select(['s.id', 's.accession_code', 's.common_name', 's.visibility', 's.record_status', 's.availability', 's.physical_condition', 's.digitisation_status', 's.herbarium_id', 'h.name as herbarium',
     't.scientific_name', 'f.scientific_name as family', 'ce.event_date', 'ce.region', 'ce.locality',
     sql<string | null>`(SELECT sf.file_id::text FROM specimen_files sf JOIN files f2 ON f2.id = sf.file_id WHERE sf.specimen_id = s.id AND sf.role IN ('main_photo','additional_photo') AND f2.mime_type LIKE 'image/%' ORDER BY (sf.role = 'main_photo') DESC, f2.created_at ASC LIMIT 1)`.as('main_photo_id')])
     .orderBy(SORTS[q.sort] ?? SORTS.accession!, (ob) => (q.order === 'asc' ? ob.asc().nullsLast() : ob.desc().nullsLast())).orderBy('s.id')
     .limit(q.pageSize).offset(offsetOf(q)).execute();
   return {
-    data: rows.map((r) => ({ id: r.id, accessionCode: r.accession_code, scientificName: r.scientific_name, family: r.family, commonName: r.common_name, herbarium: r.herbarium, collectionDate: r.event_date, region: r.region, locality: r.locality, visibility: r.visibility, recordStatus: r.record_status, availability: r.availability, physicalCondition: r.physical_condition, mainPhotoId: r.main_photo_id })),
+    data: rows.map((r) => ({ id: r.id, accessionCode: r.accession_code, scientificName: r.scientific_name, family: r.family, commonName: r.common_name, herbarium: r.herbarium, collectionDate: r.event_date, region: r.region, locality: r.locality, visibility: r.visibility, recordStatus: r.record_status, availability: r.availability, physicalCondition: r.physical_condition, digitisationStatus: r.digitisation_status, mainPhotoId: r.main_photo_id })),
     meta: pageMeta(q, Number(total.n)),
   };
 }

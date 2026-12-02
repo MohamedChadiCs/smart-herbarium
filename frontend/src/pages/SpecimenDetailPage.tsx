@@ -14,7 +14,14 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
-import { FILE_ROLES, PHYSICAL_CONDITIONS, VISIBILITIES } from '@herbarium/shared';
+import {
+  DIGITISATION_STAGE_LABELS,
+  DIGITISATION_STAGES,
+  FILE_ROLES,
+  PHYSICAL_CONDITIONS,
+  VISIBILITIES,
+  type DigitisationStage,
+} from '@herbarium/shared';
 import { api, triggerDownload } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { AuthImage, Badge, EmptyState, ErrorBanner, Modal, PageHeader, Spinner } from '../components/Ui';
@@ -61,6 +68,15 @@ interface SpecimenDetail {
   archivedAt: string | null;
   archiveReason: string | null;
   availability: string;
+  digitisationStatus?: DigitisationStage;
+  digitisation?: {
+    stage: DigitisationStage;
+    submittedById: string | null;
+    submittedAt: string | null;
+    verifiedAt: string | null;
+    publishedAt: string | null;
+    notes: string | null;
+  };
   version: number;
   pendingProposals: number;
   activeCodes: { scheme: string; codeValue: string }[];
@@ -122,7 +138,7 @@ interface MovementRow {
 
 export function SpecimenDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { hasPermission } = useAuth();
+  const { user, hasPermission } = useAuth();
   const [tab, setTab] = useState<'overview' | 'ids' | 'files' | 'codes' | 'storage' | 'history'>('overview');
 
   const [spec, setSpec] = useState<SpecimenDetail | null>(null);
@@ -131,6 +147,14 @@ export function SpecimenDetailPage() {
   const [history, setHistory] = useState<{ id: string; action: string; actor: string | null; at: string }[]>([]);
   const [taxa, setTaxa] = useState<Taxon[]>([]);
   const [units, setUnits] = useState<StorageUnit[]>([]);
+  const [quality, setQuality] = useState<{
+    score: number;
+    grade: string;
+    errorCount: number;
+    warningCount: number;
+    exportReady: boolean;
+    issues: { category: string; severity: 'error' | 'warning' | 'info'; message: string }[];
+  } | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -169,6 +193,12 @@ export function SpecimenDetailPage() {
       ]);
       setSpec(sRes.data);
       setIds(idRes.data);
+      if (hasPermission('quality:read')) {
+        api
+          .get<{ data: typeof quality }>(`/specimens/${id}/quality`)
+          .then((qRes) => setQuality(qRes.data))
+          .catch(() => {});
+      }
       setEditForm({
         commonName: sRes.data.commonName ?? '',
         fieldNumber: sRes.data.fieldNumber ?? '',
@@ -334,6 +364,19 @@ export function SpecimenDetailPage() {
     }
   };
 
+  const transitionDigitisation = async (targetStage: DigitisationStage) => {
+    if (!spec) return;
+    setError(null);
+    setNotice(null);
+    try {
+      await api.post(`/specimens/${spec.id}/digitisation/transition`, { targetStage });
+      setNotice(`Digitisation stage updated to '${DIGITISATION_STAGE_LABELS[targetStage]}'.`);
+      await load();
+    } catch (err) {
+      setError(err);
+    }
+  };
+
   if (loading) return <Spinner label="Loading specimen…" />;
   if (!spec) return <ErrorBanner error={error ?? 'Specimen not found'} />;
 
@@ -387,6 +430,11 @@ export function SpecimenDetailPage() {
           {spec.availability.replace('_', ' ')}
         </Badge>
         <Badge tone={spec.visibility === 'public' ? 'blue' : 'slate'}>visibility: {spec.visibility}</Badge>
+        {spec.digitisationStatus && (
+          <Badge tone={spec.digitisationStatus === 'published' || spec.digitisationStatus === 'digitised' ? 'green' : spec.digitisationStatus === 'metadata_verification' ? 'amber' : 'blue'}>
+            digitisation: {DIGITISATION_STAGE_LABELS[spec.digitisationStatus]}
+          </Badge>
+        )}
         {spec.restrictedCoordinates && <Badge tone="amber">restricted coordinates</Badge>}
         {spec.pendingProposals > 0 && <Badge tone="amber">{spec.pendingProposals} pending ID(s)</Badge>}
       </div>
@@ -403,7 +451,58 @@ export function SpecimenDetailPage() {
       </div>
 
       {tab === 'overview' && (
-        <div className="grid grid-3" style={{ alignItems: 'start' }}>
+        <div className="stack">
+          {spec.digitisationStatus && (
+            <div className="card">
+              <div className="card-header">
+                <h3 className="card-title">Digitisation Pipeline</h3>
+                <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                  {spec.recordStatus === 'active' && spec.digitisationStatus === 'not_digitised' && hasPermission('digitisation:manage') && (
+                    <button className="btn btn-primary btn-sm" onClick={() => void transitionDigitisation('pending_digitisation')}>
+                      Queue for Digitisation
+                    </button>
+                  )}
+                  {spec.recordStatus === 'active' && spec.digitisationStatus === 'pending_digitisation' && hasPermission('digitisation:manage') && (
+                    <button className="btn btn-primary btn-sm" onClick={() => void transitionDigitisation('photographing')}>
+                      Start Photographing
+                    </button>
+                  )}
+                  {spec.recordStatus === 'active' && spec.digitisationStatus === 'photographing' && hasPermission('digitisation:manage') && (
+                    <button className="btn btn-primary btn-sm" onClick={() => void transitionDigitisation('metadata_verification')}>
+                      Submit for Verification
+                    </button>
+                  )}
+                  {spec.recordStatus === 'active' && spec.digitisationStatus === 'metadata_verification' && hasPermission('digitisation:verify') && spec.digitisation?.submittedById !== user?.id && (
+                    <button className="btn btn-primary btn-sm" onClick={() => void transitionDigitisation('digitised')}>
+                      Verify Metadata (Digitised)
+                    </button>
+                  )}
+                  {spec.recordStatus === 'active' && spec.digitisationStatus === 'digitised' && hasPermission('digitisation:publish') && (
+                    <button className="btn btn-primary btn-sm" onClick={() => void transitionDigitisation('published')}>
+                      Publish Specimen
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="card-body row" style={{ flexWrap: 'wrap', gap: 8 }}>
+                {DIGITISATION_STAGES.map((st, idx) => {
+                  const curIdx = DIGITISATION_STAGES.indexOf(spec.digitisationStatus!);
+                  const active = idx === curIdx;
+                  const done = idx < curIdx;
+                  return (
+                    <Badge key={st} tone={active ? 'blue' : done ? 'green' : 'slate'}>
+                      {idx + 1}. {DIGITISATION_STAGE_LABELS[st]}
+                    </Badge>
+                  );
+                })}
+                {spec.digitisationStatus === 'metadata_verification' && spec.digitisation?.submittedById === user?.id && (
+                  <span className="text-sm muted">Submitted by you — requires another authorized verifier.</span>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-3" style={{ alignItems: 'start' }}>
           <div className="card">
             <div className="card-header">
               <h3 className="card-title row"><Camera size={16} /> Specimen Photograph</h3>
@@ -543,6 +642,44 @@ export function SpecimenDetailPage() {
               )}
             </div>
           </div>
+          </div>
+
+          {quality && (
+            <div className="card">
+              <div className="card-header">
+                <h3 className="card-title">Scientific Data Quality &amp; Validation</h3>
+                <div className="row" style={{ gap: 8 }}>
+                  <Badge tone={quality.exportReady ? 'green' : 'red'}>
+                    {quality.score}/100 · {quality.grade} · {quality.exportReady ? 'Export ready' : `${quality.errorCount} error(s)`}
+                  </Badge>
+                  {hasPermission('quality:validate') && (
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => void api.post('/quality/validate', { specimenId: spec.id }).then(() => load()).catch(setError)}
+                    >
+                      Re-validate
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="card-body">
+                {quality.issues.length === 0 ? (
+                  <div className="text-sm muted">All 6 scientific validation checks passed (taxon, date, coordinates, collector, duplicates, metadata).</div>
+                ) : (
+                  <div className="stack" style={{ gap: 6 }}>
+                    {quality.issues.map((iss, idx) => (
+                      <div key={idx} className="row text-sm" style={{ gap: 8 }}>
+                        <Badge tone={iss.severity === 'error' ? 'red' : iss.severity === 'warning' ? 'amber' : 'slate'}>
+                          {iss.category.replace('_', ' ')}
+                        </Badge>
+                        <span>{iss.message}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

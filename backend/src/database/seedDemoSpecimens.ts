@@ -49,11 +49,13 @@ const PLACES = [
 const CONDITIONS = ['excellent', 'good', 'good', 'fair', 'fair', 'poor', 'critical'] as const;
 
 export async function actorFor(exec: Db, email: string): Promise<AuthContext> {
-  const u = await exec.selectFrom('users').select(['id', 'email', 'full_name']).where('email', '=', email).executeTakeFirstOrThrow();
+  const u = await exec.selectFrom('users').select(['id', 'email', 'full_name', 'institution_id']).where('email', '=', email).executeTakeFirstOrThrow();
   const roles = await exec.selectFrom('user_roles as ur').innerJoin('roles as r', 'r.id', 'ur.role_id').select('r.code').where('ur.user_id', '=', u.id).execute();
   const perms = await exec.selectFrom('user_roles as ur').innerJoin('role_permissions as rp', 'rp.role_id', 'ur.role_id').innerJoin('permissions as p', 'p.id', 'rp.permission_id').select('p.code').distinct().where('ur.user_id', '=', u.id).execute();
-  const herb = await exec.selectFrom('user_herbarium_access').select('herbarium_id').where('user_id', '=', u.id).execute();
-  return { userId: u.id, sessionFamilyId: 'seed', email: u.email, fullName: u.full_name, roles: roles.map((r) => r.code as RoleCode), permissions: new Set(perms.map((p) => p.code)), herbariumIds: herb.map((h) => h.herbarium_id) };
+  let herbQ = exec.selectFrom('user_herbarium_access as uha').innerJoin('herbaria as h', 'h.id', 'uha.herbarium_id').select('uha.herbarium_id').where('uha.user_id', '=', u.id).where('h.is_active', '=', true);
+  if (u.institution_id && !roles.some((r) => r.code === 'system_admin')) herbQ = herbQ.where('h.institution_id', '=', u.institution_id);
+  const herb = await herbQ.execute();
+  return { userId: u.id, sessionFamilyId: 'seed', email: u.email, fullName: u.full_name, institutionId: u.institution_id, roles: roles.map((r) => r.code as RoleCode), permissions: new Set(perms.map((p) => p.code)), herbariumIds: herb.map((h) => h.herbarium_id) };
 }
 export const ctxOf = (a: AuthContext): AuditCtx => ({ actorId: a.userId, ip: null, requestId: 'seed' });
 

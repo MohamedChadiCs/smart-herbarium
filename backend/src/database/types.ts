@@ -61,7 +61,16 @@ export interface SpecimensTable {
   visibility: Generated<'private' | 'institutional' | 'public'>; restricted_coordinates: Generated<boolean>;
   record_status: Generated<'active' | 'archived'>; archived_at: Date | null; archived_by: string | null; archive_reason: string | null;
   availability: Generated<'in_collection' | 'on_loan' | 'missing'>; owner_id: string | null;
+  digitisation_status: Generated<'not_digitised' | 'pending_digitisation' | 'photographing' | 'metadata_verification' | 'digitised' | 'published'>;
+  digitisation_submitted_by: string | null; digitisation_submitted_at: Date | null;
+  digitisation_verified_by: string | null; digitisation_verified_at: Date | null;
+  digitisation_published_by: string | null; digitisation_published_at: Date | null;
+  digitisation_notes: string | null;
   version: Generated<number>; created_at: Ts; updated_at: Ts;
+}
+export interface SpecimenDigitisationHistoryTable {
+  id: Generated<string>; specimen_id: string; from_stage: string; to_stage: string;
+  note: string | null; changed_by: string | null; changed_at: Ts;
 }
 export interface IdentificationsTable {
   id: string; specimen_id: string; taxon_id: string; status: Generated<'proposed' | 'approved' | 'rejected' | 'superseded'>;
@@ -87,7 +96,33 @@ export interface SpecimenFilesTable {
 export interface StorageUnitTypesTable { id: Generated<string>; herbarium_id: string; name: string; level_order: number; }
 export interface StorageUnitsTable {
   id: string; herbarium_id: string; type_id: string; parent_id: string | null; code: string; name: string | null;
-  capacity: number | null; is_active: Generated<boolean>; path: string; created_at: Ts; updated_at: Ts;
+  capacity: number | null; is_active: Generated<boolean>; path: string;
+  target_temp_min: number | null; target_temp_max: number | null;
+  target_humidity_min: number | null; target_humidity_max: number | null;
+  inspection_interval_days: number | null;
+  created_at: Ts; updated_at: Ts;
+}
+export interface EnvironmentalReadingsTable {
+  id: Generated<string>; herbarium_id: string; storage_unit_id: string | null;
+  temperature_c: number; humidity_pct: number;
+  storage_condition: 'optimal' | 'acceptable' | 'suboptimal' | 'critical';
+  inspected_on: ColumnType<string, string | undefined, string>; next_inspection_due: DateStr;
+  notes: string | null; recorded_by: string | null; created_at: Ts;
+}
+export interface EnvironmentalAlertsTable {
+  id: Generated<string>; herbarium_id: string; storage_unit_id: string | null; reading_id: string | null;
+  alert_type: 'temperature_high' | 'temperature_low' | 'humidity_high' | 'humidity_low' | 'storage_condition_risk' | 'inspection_overdue';
+  severity: 'warning' | 'critical'; message: string; measured_value: number | null; threshold_range: string | null;
+  status: Generated<'open' | 'acknowledged' | 'resolved'>;
+  acknowledged_by: string | null; acknowledged_at: Date | null;
+  resolved_by: string | null; resolved_at: Date | null; resolution_note: string | null;
+  created_at: Ts;
+}
+export interface SpecimenQualityChecksTable {
+  specimen_id: string; herbarium_id: string; score: number;
+  grade: 'excellent' | 'good' | 'fair' | 'poor';
+  error_count: number; warning_count: number; export_ready: boolean;
+  issues: Json; checked_by: string | null; checked_at: Ts;
 }
 export interface SpecimenLocationsTable { id: Generated<string>; specimen_id: string; storage_unit_id: string; started_at: Ts; ended_at: Date | null; assigned_by: string | null; }
 export interface SpecimenMovementsTable {
@@ -158,6 +193,9 @@ export interface SavedSearchesTable { id: Generated<string>; owner_id: string; n
 
 export interface Database {
   duplicate_reviews: DuplicateReviewsTable; saved_searches: SavedSearchesTable;
+  specimen_digitisation_history: SpecimenDigitisationHistoryTable;
+  environmental_readings: EnvironmentalReadingsTable; environmental_alerts: EnvironmentalAlertsTable;
+  specimen_quality_checks: SpecimenQualityChecksTable;
   research_projects: ResearchProjectsTable; project_members: ProjectMembersTable; project_specimens: ProjectSpecimensTable;
   project_milestones: ProjectMilestonesTable; project_notes: ProjectNotesTable; project_files: ProjectFilesTable; publications: PublicationsTable;
   observation_categories: ObservationCategoriesTable; observations: ObservationsTable; observation_revisions: ObservationRevisionsTable;
