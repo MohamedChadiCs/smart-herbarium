@@ -50,9 +50,11 @@ export function InstitutionsAdminPage() {
   const [herbCode, setHerbCode] = useState('');
   const [herbPrefix, setHerbPrefix] = useState('HER');
 
-  // Edit location modal (works for both institution and herbarium)
-  const [locTarget, setLocTarget] = useState<{ kind: 'institution' | 'herbarium'; id: string; name: string } | null>(null);
-  const [locForm, setLocForm] = useState({
+  // Edit institution / herbarium details & lab location modal
+  const [editTarget, setEditTarget] = useState<{ kind: 'institution' | 'herbarium'; id: string; name: string } | null>(null);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    isActive: true,
     building: '',
     room: '',
     address: '',
@@ -133,6 +135,16 @@ export function InstitutionsAdminPage() {
     }
   }, [loading, institutions, herbaria]);
 
+  useEffect(() => {
+    if (loading || !mapEl.current) return;
+    const el = mapEl.current;
+    const observer = new ResizeObserver(() => {
+      mapRef.current?.invalidateSize();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading]);
+
   useEffect(() => () => {
     mapRef.current?.remove();
     mapRef.current = null;
@@ -172,37 +184,44 @@ export function InstitutionsAdminPage() {
     }
   };
 
-  const openLocationEditor = (kind: 'institution' | 'herbarium', id: string, name: string, loc: LabLocation | null) => {
-    setLocTarget({ kind, id, name });
-    setLocForm({
-      building: loc?.building ?? '',
-      room: loc?.room ?? '',
-      address: loc?.address ?? '',
-      city: loc?.city ?? '',
-      country: loc?.country ?? '',
-      latitude: loc?.latitude != null ? String(loc.latitude) : '',
-      longitude: loc?.longitude != null ? String(loc.longitude) : '',
+  const openEditor = (
+    kind: 'institution' | 'herbarium',
+    item: { id: string; name: string; is_active: boolean; location: LabLocation | null },
+  ) => {
+    setEditTarget({ kind, id: item.id, name: item.name });
+    setEditForm({
+      name: item.name,
+      isActive: item.is_active,
+      building: item.location?.building ?? '',
+      room: item.location?.room ?? '',
+      address: item.location?.address ?? '',
+      city: item.location?.city ?? '',
+      country: item.location?.country ?? '',
+      latitude: item.location?.latitude != null ? String(item.location.latitude) : '',
+      longitude: item.location?.longitude != null ? String(item.location.longitude) : '',
     });
   };
 
-  const saveLocation = async (e: React.FormEvent) => {
+  const saveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!locTarget) return;
+    if (!editTarget) return;
     setError(null);
     try {
-      const path = locTarget.kind === 'institution' ? `/institutions/${locTarget.id}` : `/herbaria/${locTarget.id}`;
+      const path = editTarget.kind === 'institution' ? `/institutions/${editTarget.id}` : `/herbaria/${editTarget.id}`;
       await api.patch(path, {
+        name: editForm.name.trim(),
+        isActive: editForm.isActive,
         location: {
-          building: locForm.building || null,
-          room: locForm.room || null,
-          address: locForm.address || null,
-          city: locForm.city || null,
-          country: locForm.country || null,
-          latitude: locForm.latitude ? Number(locForm.latitude) : null,
-          longitude: locForm.longitude ? Number(locForm.longitude) : null,
+          building: editForm.building || null,
+          room: editForm.room || null,
+          address: editForm.address || null,
+          city: editForm.city || null,
+          country: editForm.country || null,
+          latitude: editForm.latitude ? Number(editForm.latitude) : null,
+          longitude: editForm.longitude ? Number(editForm.longitude) : null,
         },
       });
-      setLocTarget(null);
+      setEditTarget(null);
       await load();
     } catch (err) {
       setError(err);
@@ -210,6 +229,8 @@ export function InstitutionsAdminPage() {
   };
 
   if (loading) return <Spinner />;
+
+  const institutionById = new Map(institutions.map((i) => [i.id, i]));
 
   return (
     <div className="stack">
@@ -232,26 +253,45 @@ export function InstitutionsAdminPage() {
 
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
 
-      <div className="card" style={{ overflow: 'hidden' }}>
+      <div className="card" style={{ overflow: 'hidden', isolation: 'isolate' }}>
         <div className="card-header">
           <h3 className="card-title row"><MapPin size={16} /> Lab &amp; Herbarium Locations Map</h3>
+          <div className="row text-sm muted" style={{ gap: 14 }}>
+            <span className="row" style={{ gap: 6 }}>
+              <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#146c38', display: 'inline-block' }} />
+              Institution
+            </span>
+            <span className="row" style={{ gap: 6 }}>
+              <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#0f766e', display: 'inline-block' }} />
+              Herbarium Lab
+            </span>
+          </div>
         </div>
-        <div ref={mapEl} style={{ height: 280, width: '100%' }} />
+        <div ref={mapEl} style={{ height: 300, width: '100%' }} />
       </div>
 
-      <div className="grid grid-2">
+      <div className="stack">
         <div className="card">
-          <div className="card-header"><h3 className="card-title row"><Building2 size={16} /> Institutions</h3></div>
+          <div className="card-header">
+            <h3 className="card-title row"><Building2 size={16} /> Institutions</h3>
+            <span className="text-sm muted">{institutions.length} total</span>
+          </div>
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Name</th><th>Lab / Campus Location</th><th>Status</th><th></th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Institution</th>
+                  <th>Code</th>
+                  <th>Campus / Lab Location</th>
+                  <th>Status</th>
+                  <th style={{ width: 96 }}></th>
+                </tr>
+              </thead>
               <tbody>
                 {institutions.map((i) => (
                   <tr key={i.id}>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{i.name}</div>
-                      <div className="mono text-sm muted">{i.code}</div>
-                    </td>
+                    <td style={{ fontWeight: 600 }}>{i.name}</td>
+                    <td className="mono text-sm">{i.code}</td>
                     <td className="text-sm">
                       <div>{formatLocation(i.location)}</div>
                       {i.location?.latitude != null && i.location?.longitude != null && (
@@ -259,13 +299,13 @@ export function InstitutionsAdminPage() {
                       )}
                     </td>
                     <td><Badge tone={i.is_active ? 'green' : 'slate'}>{i.is_active ? 'active' : 'inactive'}</Badge></td>
-                    <td>
+                    <td style={{ textAlign: 'right' }}>
                       {hasPermission('institution:manage') && (
                         <button
                           className="btn btn-ghost btn-sm"
-                          onClick={() => openLocationEditor('institution', i.id, i.name, i.location)}
+                          onClick={() => openEditor('institution', i)}
                         >
-                          <Edit3 size={13} /> Location
+                          <Edit3 size={13} /> Edit
                         </button>
                       )}
                     </td>
@@ -277,36 +317,53 @@ export function InstitutionsAdminPage() {
         </div>
 
         <div className="card">
-          <div className="card-header"><h3 className="card-title row"><MapPin size={16} /> Herbaria &amp; Labs</h3></div>
+          <div className="card-header">
+            <h3 className="card-title row"><MapPin size={16} /> Herbaria &amp; Labs</h3>
+            <span className="text-sm muted">{herbaria.length} total</span>
+          </div>
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Name</th><th>Lab Location</th><th>Status</th><th></th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Herbarium / Lab</th>
+                  <th>Code &amp; Prefix</th>
+                  <th>Institution</th>
+                  <th>Lab Location</th>
+                  <th>Status</th>
+                  <th style={{ width: 96 }}></th>
+                </tr>
+              </thead>
               <tbody>
-                {herbaria.map((h) => (
-                  <tr key={h.id}>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{h.name}</div>
-                      <div className="mono text-sm muted">{h.code} · prefix {h.accession_prefix}</div>
-                    </td>
-                    <td className="text-sm">
-                      <div>{formatLocation(h.location)}</div>
-                      {h.location?.latitude != null && h.location?.longitude != null && (
-                        <div className="mono text-sm muted">{h.location.latitude}, {h.location.longitude}</div>
-                      )}
-                    </td>
-                    <td><Badge tone={h.is_active ? 'green' : 'slate'}>{h.is_active ? 'active' : 'inactive'}</Badge></td>
-                    <td>
-                      {hasPermission('institution:manage') && (
-                        <button
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => openLocationEditor('herbarium', h.id, h.name, h.location)}
-                        >
-                          <Edit3 size={13} /> Location
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {herbaria.map((h) => {
+                  const inst = institutionById.get(h.institution_id);
+                  return (
+                    <tr key={h.id}>
+                      <td style={{ fontWeight: 600 }}>{h.name}</td>
+                      <td className="mono text-sm">
+                        <div>{h.code}</div>
+                        <div className="muted">prefix {h.accession_prefix}</div>
+                      </td>
+                      <td className="text-sm">{inst ? `${inst.name} (${inst.code})` : h.institution_id}</td>
+                      <td className="text-sm">
+                        <div>{formatLocation(h.location)}</div>
+                        {h.location?.latitude != null && h.location?.longitude != null && (
+                          <div className="mono text-sm muted">{h.location.latitude}, {h.location.longitude}</div>
+                        )}
+                      </td>
+                      <td><Badge tone={h.is_active ? 'green' : 'slate'}>{h.is_active ? 'active' : 'inactive'}</Badge></td>
+                      <td style={{ textAlign: 'right' }}>
+                        {hasPermission('institution:manage') && (
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => openEditor('herbarium', h)}
+                          >
+                            <Edit3 size={13} /> Edit
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -358,46 +415,63 @@ export function InstitutionsAdminPage() {
       </Modal>
 
       <Modal
-        title={`Edit Lab Location — ${locTarget?.name ?? ''}`}
-        open={Boolean(locTarget)}
-        onClose={() => setLocTarget(null)}
+        title={`Edit ${editTarget?.kind === 'institution' ? 'Institution' : 'Herbarium / Lab'} — ${editTarget?.name ?? ''}`}
+        open={Boolean(editTarget)}
+        onClose={() => setEditTarget(null)}
       >
-        <form className="stack" onSubmit={saveLocation}>
+        <form className="stack" onSubmit={saveEdit}>
+          <div className="grid grid-2">
+            <label className="field">
+              <span className="field-label">Name *</span>
+              <input className="input" required value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} />
+            </label>
+            <label className="field">
+              <span className="field-label">Status</span>
+              <select
+                className="select"
+                value={editForm.isActive ? 'active' : 'inactive'}
+                onChange={(e) => setEditForm({ ...editForm, isActive: e.target.value === 'active' })}
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </label>
+          </div>
           <div className="grid grid-2">
             <label className="field">
               <span className="field-label">Building / Wing</span>
-              <input className="input" value={locForm.building} onChange={(e) => setLocForm({ ...locForm, building: e.target.value })} />
+              <input className="input" value={editForm.building} onChange={(e) => setEditForm({ ...editForm, building: e.target.value })} />
             </label>
             <label className="field">
               <span className="field-label">Room / Lab</span>
-              <input className="input" value={locForm.room} onChange={(e) => setLocForm({ ...locForm, room: e.target.value })} />
+              <input className="input" value={editForm.room} onChange={(e) => setEditForm({ ...editForm, room: e.target.value })} />
             </label>
           </div>
           <label className="field">
             <span className="field-label">Street Address</span>
-            <input className="input" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} />
+            <input className="input" value={editForm.address} onChange={(e) => setEditForm({ ...editForm, address: e.target.value })} />
           </label>
           <div className="grid grid-2">
             <label className="field">
               <span className="field-label">City</span>
-              <input className="input" value={locForm.city} onChange={(e) => setLocForm({ ...locForm, city: e.target.value })} />
+              <input className="input" value={editForm.city} onChange={(e) => setEditForm({ ...editForm, city: e.target.value })} />
             </label>
             <label className="field">
               <span className="field-label">Country</span>
-              <input className="input" value={locForm.country} onChange={(e) => setLocForm({ ...locForm, country: e.target.value })} />
+              <input className="input" value={editForm.country} onChange={(e) => setEditForm({ ...editForm, country: e.target.value })} />
             </label>
             <label className="field">
               <span className="field-label">Latitude</span>
-              <input className="input mono" type="number" step="any" value={locForm.latitude} onChange={(e) => setLocForm({ ...locForm, latitude: e.target.value })} />
+              <input className="input mono" type="number" step="any" value={editForm.latitude} onChange={(e) => setEditForm({ ...editForm, latitude: e.target.value })} />
             </label>
             <label className="field">
               <span className="field-label">Longitude</span>
-              <input className="input mono" type="number" step="any" value={locForm.longitude} onChange={(e) => setLocForm({ ...locForm, longitude: e.target.value })} />
+              <input className="input mono" type="number" step="any" value={editForm.longitude} onChange={(e) => setEditForm({ ...editForm, longitude: e.target.value })} />
             </label>
           </div>
           <div className="row" style={{ justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-secondary" onClick={() => setLocTarget(null)}>Cancel</button>
-            <button type="submit" className="btn btn-primary">Save Location</button>
+            <button type="button" className="btn btn-secondary" onClick={() => setEditTarget(null)}>Cancel</button>
+            <button type="submit" className="btn btn-primary">Save Changes</button>
           </div>
         </form>
       </Modal>

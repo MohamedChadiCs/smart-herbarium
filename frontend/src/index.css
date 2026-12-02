@@ -895,3 +895,9 @@ table.table tbody tr:hover {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+/* Keep Leaflet map stacking context contained below topbar, sidebars, and modals */
+.leaflet-container {
+  isolation: isolate;
+  z-index: 1;
+}
