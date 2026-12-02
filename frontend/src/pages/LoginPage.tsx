@@ -5,14 +5,16 @@ import { ROLE_LABELS, type RoleCode } from '@herbarium/shared';
 import { useAuth } from '../auth/AuthContext';
 import { Badge, ErrorBanner } from '../components/Ui';
 
-const DEV_ACCOUNTS: { role: RoleCode; email: string; password: string }[] = import.meta.env.DEV
+const DEV_ACCOUNTS: { role: RoleCode; label: string; note: string; email: string; password: string }[] = import.meta.env.DEV
   ? [
-      { role: 'system_admin', email: 'admin@example.org', password: 'HerbariumAdmin2026!' },
-      { role: 'director', email: 'director@demo.example', password: 'HerbariumDemo2026!' },
-      { role: 'botanist', email: 'botanist@demo.example', password: 'HerbariumDemo2026!' },
-      { role: 'researcher', email: 'researcher@demo.example', password: 'HerbariumDemo2026!' },
-      { role: 'technician', email: 'technician@demo.example', password: 'HerbariumDemo2026!' },
-      { role: 'student', email: 'student@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'system_admin', label: ROLE_LABELS.system_admin, note: 'Platform & governance', email: 'admin@example.org', password: 'HerbariumAdmin2026!' },
+      { role: 'director', label: `${ROLE_LABELS.director}`, note: 'Oversight & collection manager', email: 'director@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'botanist', label: ROLE_LABELS.botanist, note: 'Taxonomy, QA & verification', email: 'botanist@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'botanist', label: 'Second Botanist (Peer)', note: 'Peer review & digitisation QA', email: 'botanist2@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'botanist', label: 'Partner Botanist (Inst. 2)', note: 'Isolated partner institution', email: 'partner-botanist@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'technician', label: ROLE_LABELS.technician, note: 'Storage, labels & telemetry', email: 'technician@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'researcher', label: ROLE_LABELS.researcher, note: 'Projects, observations & exports', email: 'researcher@demo.example', password: 'HerbariumDemo2026!' },
+      { role: 'student', label: ROLE_LABELS.student, note: 'Supervised project observations', email: 'student@demo.example', password: 'HerbariumDemo2026!' },
     ]
   : [];
 
@@ -62,7 +64,7 @@ export function LoginPage() {
           'radial-gradient(circle at top left, #d8f3dc 0%, #f6f5f0 48%, #ebe8de 100%)',
       }}
     >
-      <div className="card" style={{ width: '100%', maxWidth: 480, boxShadow: 'var(--shadow-md)' }}>
+      <div className="card" style={{ width: '100%', maxWidth: 540, boxShadow: 'var(--shadow-md)' }}>
         <div className="card-body" style={{ padding: 28 }}>
           <div className="row" style={{ marginBottom: 18 }}>
             <div className="sidebar-brand-icon" style={{ width: 42, height: 42 }}>
@@ -127,21 +129,26 @@ export function LoginPage() {
               <div className="grid grid-2" style={{ gap: 8 }}>
                 {DEV_ACCOUNTS.map((acc) => (
                   <button
-                    key={acc.role}
+                    key={acc.email}
                     type="button"
                     disabled={submitting}
-                    className="btn btn-secondary btn-sm"
+                    className="btn btn-secondary"
                     style={{
+                      height: 'auto',
+                      minHeight: 54,
                       flexDirection: 'column',
                       alignItems: 'flex-start',
                       gap: 2,
-                      padding: '8px 10px',
+                      padding: '8px 12px',
                       textAlign: 'left',
+                      borderRadius: 12,
+                      whiteSpace: 'normal',
                     }}
                     onClick={() => void handleDevLogin(acc)}
                   >
-                    <span style={{ fontWeight: 600, fontSize: 12.5 }}>{ROLE_LABELS[acc.role]}</span>
-                    <span className="mono muted" style={{ fontSize: 11 }}>{acc.email}</span>
+                    <span style={{ fontWeight: 600, fontSize: 12.5 }}>{acc.label}</span>
+                    <span className="muted" style={{ fontSize: 11 }}>{acc.note}</span>
+                    <span className="mono muted" style={{ fontSize: 10.5 }}>{acc.email}</span>
                   </button>
                 ))}
               </div>

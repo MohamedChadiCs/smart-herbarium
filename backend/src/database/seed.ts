@@ -78,10 +78,28 @@ export async function seedDemo(exec: Db, opts: { adminEmail?: string; adminPassw
       const u = await exec.selectFrom('users').select('id').where('email', '=', email).executeTakeFirstOrThrow();
       await exec.insertInto('user_herbarium_access').values({ user_id: u.id, herbarium_id: herb.id }).onConflict((oc) => oc.doNothing()).execute();
     }
-    // A second botanist so identifications can be peer-reviewed in the demo.
+    // A second botanist so identifications and digitisation metadata can be peer-reviewed in the demo.
     await ensureUser(exec, 'botanist2@demo.example', 'Second Botanist (demo)', opts.demoPassword, 'botanist', inst.id);
     const b2 = await exec.selectFrom('users').select('id').where('email', '=', 'botanist2@demo.example').executeTakeFirstOrThrow();
     await exec.insertInto('user_herbarium_access').values({ user_id: b2.id, herbarium_id: herb.id }).onConflict((oc) => oc.doNothing()).execute();
+
+    // A second demonstration institution + botanist to exercise cross-institution scope isolation in dev mode.
+    const partnerInst = await exec.insertInto('institutions').values({
+      name: 'Partner Botanical Institute (demonstration data)',
+      code: 'PARTNER-UNI',
+      settings: sql`${JSON.stringify({ location: { city: 'Oran', country: 'Algeria', building: 'Botany Annex (demo)', latitude: 35.6971, longitude: -0.6308 } })}::jsonb` as never,
+    }).onConflict((oc) => oc.column('code').doUpdateSet({ name: 'Partner Botanical Institute (demonstration data)' })).returning('id').executeTakeFirstOrThrow();
+    const partnerHerb = await exec.insertInto('herbaria').values({
+      institution_id: partnerInst.id,
+      name: 'Partner Herbarium (demonstration data)',
+      code: 'PART',
+      accession_prefix: 'PRT',
+      settings: sql`${JSON.stringify({ location: { city: 'Oran', country: 'Algeria', building: 'Lab Wing C (demo)', room: 'Room 102', latitude: 35.6976, longitude: -0.6301 } })}::jsonb` as never,
+    }).onConflict((oc) => oc.columns(['institution_id', 'code']).doNothing()).returning('id').executeTakeFirst();
+    const phId = partnerHerb?.id ?? (await exec.selectFrom('herbaria').select('id').where('institution_id', '=', partnerInst.id).where('code', '=', 'PART').executeTakeFirstOrThrow()).id;
+    await ensureUser(exec, 'partner-botanist@demo.example', 'Partner Botanist (demo)', opts.demoPassword, 'botanist', partnerInst.id);
+    const pb = await exec.selectFrom('users').select('id').where('email', '=', 'partner-botanist@demo.example').executeTakeFirstOrThrow();
+    await exec.insertInto('user_herbarium_access').values({ user_id: pb.id, herbarium_id: phId }).onConflict((oc) => oc.doNothing()).execute();
   }
 }
 
