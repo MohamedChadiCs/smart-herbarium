@@ -50,7 +50,7 @@ export const ROLE_PERMISSIONS: Record<RoleCode, readonly Permission[]> = {
     'user:read', 'institution:read', 'collection:manage', 'audit:read', 'setting:read',
     'specimen:read', 'specimen:archive', 'specimen:export', 'specimen:publish',
     'digitisation:read', 'digitisation:verify', 'digitisation:publish',
-    'taxon:read', 'storage:read', 'loan:read', 'loan:review', 'project:read',
+    'taxon:read', 'storage:read', 'loan:read', 'loan:review', 'project:read', 'project:manage',
     'gis:read', 'analytics:read', 'report:generate', 'dataset:export',
     'conservation:read', 'environment:read', 'quality:read', 'quality:validate',
   ],

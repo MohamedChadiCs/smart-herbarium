@@ -212,13 +212,21 @@ describe('3. Scientific data quality & validation', () => {
 });
 
 describe('4. Granular security, scope & visibility rules', () => {
-  it('prevents Directors from automatically accessing private research projects', async () => {
+  it('prevents Directors from automatically accessing private projects while allowing membership management on internal ones', async () => {
     const priv = (await post('/research/projects', resA.token, { title: `Secret Flora ${letters(5)}`, visibility: 'private' })).body.data as { id: string };
     const pub = (await post('/research/projects', resA.token, { title: `Internal Flora ${letters(5)}`, visibility: 'internal' })).body.data as { id: string };
 
+    // Private project stays hidden from uninvited Director
     expect((await get(`/research/projects/${priv.id}`, dirA.token)).status).toBe(404);
-    expect((await get(`/research/projects/${pub.id}`, dirA.token)).status).toBe(200);
+    expect((await post(`/research/projects/${priv.id}/members`, dirA.token, { userId: stuA.id, role: 'viewer' })).status).toBe(404);
     expect((await get(`/research/projects/${priv.id}`, admin.token)).status).toBe(200);
+
+    // Internal project allows Director membership oversight, without opening project notes or archiving
+    expect((await get(`/research/projects/${pub.id}`, dirA.token)).status).toBe(200);
+    expect((await post(`/research/projects/${pub.id}/members`, dirA.token, { userId: stuA.id, role: 'viewer' })).status).toBe(201);
+    expect((await get(`/research/projects/${pub.id}/members`, dirA.token)).status).toBe(200);
+    expect((await get(`/research/projects/${pub.id}/notes`, dirA.token)).status).toBe(403);
+    expect((await post(`/research/projects/${pub.id}/archive`, dirA.token, {})).status).toBe(403);
   });
 
   it('prevents Botanists from accessing other institutions specimens even with stray grant rows', async () => {
@@ -279,5 +287,56 @@ describe('4. Granular security, scope & visibility rules', () => {
     expect((await put(`/users/${techA.id}/herbaria`, dirA.token, { herbariumIds: [H_A, ownHerb.body.data.id] })).status).toBe(200);
     expect((await put(`/users/${techA.id}/herbaria`, dirA.token, { herbariumIds: [H_B] })).status).toBe(403);
     expect((await put(`/users/${botB.id}/herbaria`, dirA.token, { herbariumIds: [H_A] })).status).toBe(403);
+  });
+
+  it('enforces explicit role separation boundaries across all 7 access levels', async () => {
+    const sp = (await post('/specimens', techA.token, { herbariumId: H_A, commonName: 'Boundary check' })).body.data as { id: string; version: number };
+    const idProp = (await post(`/specimens/${sp.id}/identifications`, techA.token, { taxonId: speciesId })).body.data as { id: string };
+    const unitRes = (await post('/storage/units', techA.token, {
+      herbariumId: H_A,
+      typeId: (await get(`/storage/types?herbariumId=${H_A}`, techA.token)).body.data[0].id,
+      code: `BN-${letters(3)}`,
+    })).body.data as { id: string };
+
+    // 1. System Admin: platform-only; no specimen creation/edit/movement/identification/storage management
+    expect((await post('/specimens', admin.token, { herbariumId: H_A })).status).toBe(403);
+    expect((await patch(`/specimens/${sp.id}`, admin.token, { version: sp.version, commonName: 'x' })).status).toBe(403);
+    expect((await post(`/specimens/${sp.id}/transfer`, admin.token, { storageUnitId: unitRes.id })).status).toBe(403);
+    expect((await post(`/identifications/${idProp.id}/approve`, admin.token, {})).status).toBe(403);
+
+    // 2. Director: oversight; no routine specimen editing, ID review, or storage transfers
+    expect((await post('/specimens', dirA.token, { herbariumId: H_A })).status).toBe(403);
+    expect((await patch(`/specimens/${sp.id}`, dirA.token, { version: sp.version, commonName: 'x' })).status).toBe(403);
+    expect((await post(`/identifications/${idProp.id}/approve`, dirA.token, {})).status).toBe(403);
+    expect((await post(`/specimens/${sp.id}/transfer`, dirA.token, { storageUnitId: unitRes.id })).status).toBe(403);
+
+    // 3. Botanist: science only; no physical storage, loan dispatch, or institution administration
+    expect((await post('/storage/units', botA.token, { herbariumId: H_A, typeId: crypto.randomUUID(), code: 'B1' })).status).toBe(403);
+    expect((await post(`/specimens/${sp.id}/transfer`, botA.token, { storageUnitId: unitRes.id })).status).toBe(403);
+    expect((await post(`/loans/${crypto.randomUUID()}/dispatch`, botA.token, {})).status).toBe(403);
+    expect((await post('/institutions', botA.token, { name: 'Nope', code: 'NP1' })).status).toBe(403);
+
+    // 4. Technician: physical operations only; no ID approvals, loan approvals, visibility publishing, or projects
+    expect((await post(`/identifications/${idProp.id}/approve`, techA.token, {})).status).toBe(403);
+    expect((await post(`/loans/${crypto.randomUUID()}/approve`, techA.token, {})).status).toBe(403);
+    expect((await patch(`/specimens/${sp.id}`, techA.token, { version: sp.version, visibility: 'public' })).status).toBe(403);
+    expect((await post('/research/projects', techA.token, { title: 'Tech Project' })).status).toBe(403);
+
+    // 5. Researcher: research only; no specimen edits, ID approvals, or storage transfers
+    expect((await post('/specimens', resA.token, { herbariumId: H_A })).status).toBe(403);
+    expect((await patch(`/specimens/${sp.id}`, resA.token, { version: sp.version, commonName: 'x' })).status).toBe(403);
+    expect((await post(`/identifications/${idProp.id}/approve`, resA.token, {})).status).toBe(403);
+    expect((await post(`/specimens/${sp.id}/transfer`, resA.token, { storageUnitId: unitRes.id })).status).toBe(403);
+
+    // 6. Student: supervised only; no standalone obs, file uploads, ID proposals, dataset exports, or specimen edits
+    expect((await post(`/specimens/${sp.id}/identifications`, stuA.token, { taxonId: speciesId })).status).toBe(403);
+    expect((await get(`/exports/darwin-core?herbariumId=${H_A}`, stuA.token)).status).toBe(403);
+    expect((await request(app).post(`/api/v1/specimens/${sp.id}/files`).set(bearer(stuA.token)).attach('file', Buffer.from('x'), { filename: 'x.txt' })).status).toBe(403);
+    expect((await patch(`/specimens/${sp.id}`, stuA.token, { version: sp.version, commonName: 'x' })).status).toBe(403);
+
+    // 7. Public Visitor: unauthenticated; cannot reach internal routes or private specimens
+    expect((await request(app).get('/api/v1/specimens')).status).toBe(401);
+    expect((await request(app).get('/api/v1/research/projects')).status).toBe(401);
+    expect((await request(app).get(`/api/v1/public/specimens/${sp.id}`)).status).toBe(404);
   });
 });

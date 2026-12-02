@@ -43,7 +43,7 @@ Permissions are necessary, not sufficient: scope (herbarium access, project memb
 | `loan:process` |  |  |  |  | x |  |
 | `project:read` | x | x | x | x |  | x |
 | `project:create` |  |  | x | x |  |  |
-| `project:manage` | x |  |  |  |  |  |
+| `project:manage` | x | x |  |  |  |  |
 | `observation:create` |  |  | x | x |  | x |
 | `observation:standalone` |  |  | x | x |  |  |
 | `observation:review` |  |  | x |  |  |  |

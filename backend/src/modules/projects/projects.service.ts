@@ -11,7 +11,7 @@ import { recordAudit, type AuditCtx } from '../audit/audit.service';
 import { detectUpload, persistFile } from '../files/files.shared';
 import { notify } from '../notifications/notifications.service';
 import { canViewSpecimen, coordinatesFor } from '../specimens/specimens.policy';
-import { canAdminister, canContribute, canLead, canSeeProject, isActiveMember, isOwner, isProjectAdmin, membershipOf, type Membership } from './projects.policy';
+import { canAdminister, canArchive, canContribute, canLead, canSeeProject, isActiveMember, isOwner, isProjectAdmin, membershipOf, type Membership } from './projects.policy';
 
 type Create = z.infer<typeof projectCreateSchema>; type Update = z.infer<typeof projectUpdateSchema>;
 type Invite = z.infer<typeof memberInviteSchema>; type MemberUpdate = z.infer<typeof memberUpdateSchema>;
@@ -108,7 +108,7 @@ export async function updateProject(id: string, input: Update, actor: AuthContex
 export async function archiveProject(id: string, archive: boolean, actor: AuthContext, ctx: AuditCtx) {
   await db.transaction().execute(async (trx) => {
     const { p, m } = await load(id, actor, trx);
-    if (!canAdminister(actor, m)) throw forbidden('Only the owner or an administrator can archive or restore a project');
+    if (!canArchive(actor, m)) throw forbidden('Only the owner or a system administrator can archive or restore a project');
     if (archive && p.status === 'archived') throw businessRule('Already archived');
     if (!archive && p.status !== 'archived') throw businessRule('The project is not archived');
     await trx.updateTable('research_projects').set(archive ? { status: 'archived', archived_from: p.status, version: sql`version + 1` } : { status: (p.archived_from ?? 'active') as 'active', archived_from: null, version: sql`version + 1` }).where('id', '=', id).execute();
@@ -120,7 +120,7 @@ export async function archiveProject(id: string, archive: boolean, actor: AuthCo
 // ---------- membership ----------
 export async function listMembers(id: string, actor: AuthContext) {
   const { m } = await load(id, actor);
-  if (!isActiveMember(m) && !isProjectAdmin(actor)) throw forbidden('Project members only');
+  if (!isActiveMember(m) && !actor.permissions.has('project:manage')) throw forbidden('Project members only');
   const rows = await db.selectFrom('project_members as pm').innerJoin('users as u', 'u.id', 'pm.user_id').select(['pm.user_id', 'u.full_name', 'pm.project_role', 'pm.status', 'pm.responsibilities', 'pm.created_at'])
     .where('pm.project_id', '=', id).where('pm.status', 'in', ['active', 'invited', 'requested']).orderBy('pm.created_at').execute();
   return rows.map((r) => ({ userId: r.user_id, name: r.full_name, role: r.project_role, status: r.status, responsibilities: r.responsibilities, since: r.created_at }));
