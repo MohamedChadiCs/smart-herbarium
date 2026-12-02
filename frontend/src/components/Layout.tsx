@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -8,13 +8,14 @@ import {
   Bell,
   Building2,
   CheckSquare,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Download,
   FileSpreadsheet,
   FlaskConical,
   FolderKanban,
+  Layers,
   Leaf,
   LogOut,
   MapPin,
@@ -23,6 +24,7 @@ import {
   PlusCircle,
   QrCode,
   Search,
+  Settings,
   ShieldCheck,
   SlidersHorizontal,
   Users,
@@ -51,6 +53,7 @@ interface NavSubsection {
 interface NavSection {
   id: string;
   label: string;
+  icon: React.ReactNode;
   subsections: NavSubsection[];
 }
 
@@ -58,13 +61,14 @@ const NAV_SECTIONS: NavSection[] = [
   {
     id: 'overview',
     label: 'Overview',
+    icon: <Activity size={18} />,
     subsections: [
       {
         id: 'overview-workspace',
         label: 'Workspace',
         items: [
-          { to: '/', label: 'Dashboard', icon: <Activity size={16} />, end: true },
-          { to: '/notifications', label: 'Notifications', icon: <Bell size={16} /> },
+          { to: '/', label: 'Dashboard', icon: <Activity size={15} />, end: true },
+          { to: '/notifications', label: 'Notifications', icon: <Bell size={15} /> },
         ],
       },
     ],
@@ -72,23 +76,24 @@ const NAV_SECTIONS: NavSection[] = [
   {
     id: 'collection',
     label: 'Collection',
+    icon: <Leaf size={18} />,
     subsections: [
       {
         id: 'collection-catalog',
         label: 'Catalog & Lookup',
         items: [
-          { to: '/specimens', label: 'Specimens', icon: <Leaf size={16} />, perm: 'specimen:read', end: true },
-          { to: '/specimens/new', label: 'Register Specimen', icon: <PlusCircle size={16} />, perm: 'specimen:create' },
-          { to: '/search', label: 'Query Builder', icon: <SlidersHorizontal size={16} />, perm: 'specimen:read' },
-          { to: '/scan', label: 'QR & Barcode Scan', icon: <QrCode size={16} />, perm: 'specimen:read' },
+          { to: '/specimens', label: 'Specimens', icon: <Leaf size={15} />, perm: 'specimen:read', end: true },
+          { to: '/specimens/new', label: 'Register Specimen', icon: <PlusCircle size={15} />, perm: 'specimen:create' },
+          { to: '/search', label: 'Query Builder', icon: <SlidersHorizontal size={15} />, perm: 'specimen:read' },
+          { to: '/scan', label: 'QR & Barcode Scan', icon: <QrCode size={15} />, perm: 'specimen:read' },
         ],
       },
       {
         id: 'collection-taxonomy',
         label: 'Taxonomy & Review',
         items: [
-          { to: '/taxonomy', label: 'Taxonomy', icon: <Microscope size={16} />, perm: 'taxon:read' },
-          { to: '/identifications', label: 'ID Review Queue', icon: <CheckSquare size={16} />, perm: 'identification:review' },
+          { to: '/taxonomy', label: 'Taxonomy', icon: <Microscope size={15} />, perm: 'taxon:read' },
+          { to: '/identifications', label: 'ID Review Queue', icon: <CheckSquare size={15} />, perm: 'identification:review' },
         ],
       },
     ],
@@ -96,20 +101,21 @@ const NAV_SECTIONS: NavSection[] = [
   {
     id: 'operations',
     label: 'Operations',
+    icon: <Layers size={18} />,
     subsections: [
       {
         id: 'operations-curation',
         label: 'Curation & Inventory',
         items: [
-          { to: '/storage', label: 'Storage & Units', icon: <Archive size={16} />, perm: 'storage:read' },
-          { to: '/conservation', label: 'Conservation', icon: <AlertTriangle size={16} />, perm: 'conservation:read' },
+          { to: '/storage', label: 'Storage & Units', icon: <Archive size={15} />, perm: 'storage:read' },
+          { to: '/conservation', label: 'Conservation', icon: <AlertTriangle size={15} />, perm: 'conservation:read' },
         ],
       },
       {
         id: 'operations-circulation',
         label: 'Circulation',
         items: [
-          { to: '/loans', label: 'Loans', icon: <FileSpreadsheet size={16} />, perm: 'loan:read' },
+          { to: '/loans', label: 'Loans', icon: <FileSpreadsheet size={15} />, perm: 'loan:read' },
         ],
       },
     ],
@@ -117,13 +123,14 @@ const NAV_SECTIONS: NavSection[] = [
   {
     id: 'research',
     label: 'Research',
+    icon: <FlaskConical size={18} />,
     subsections: [
       {
         id: 'research-studies',
         label: 'Field & Studies',
         items: [
-          { to: '/projects', label: 'Projects', icon: <FolderKanban size={16} />, perm: 'project:read' },
-          { to: '/observations', label: 'Observations', icon: <FlaskConical size={16} />, perm: 'specimen:read' },
+          { to: '/projects', label: 'Projects', icon: <FolderKanban size={15} />, perm: 'project:read' },
+          { to: '/observations', label: 'Observations', icon: <FlaskConical size={15} />, perm: 'specimen:read' },
         ],
       },
     ],
@@ -131,21 +138,22 @@ const NAV_SECTIONS: NavSection[] = [
   {
     id: 'intelligence',
     label: 'Intelligence',
+    icon: <Compass size={18} />,
     subsections: [
       {
         id: 'intelligence-maps',
         label: 'Maps & Metrics',
         items: [
-          { to: '/map', label: 'GIS Distribution', icon: <MapPin size={16} />, perm: 'gis:read' },
-          { to: '/analytics', label: 'Analytics', icon: <BarChart3 size={16} />, perm: 'analytics:read' },
+          { to: '/map', label: 'GIS Distribution', icon: <MapPin size={15} />, perm: 'gis:read' },
+          { to: '/analytics', label: 'Analytics', icon: <BarChart3 size={15} />, perm: 'analytics:read' },
         ],
       },
       {
         id: 'intelligence-data',
         label: 'Reporting & Data',
         items: [
-          { to: '/reports', label: 'Reports', icon: <Download size={16} />, perm: 'report:generate' },
-          { to: '/exports', label: 'Darwin Core Export', icon: <Download size={16} />, perm: 'dataset:export' },
+          { to: '/reports', label: 'Reports', icon: <Download size={15} />, perm: 'report:generate' },
+          { to: '/exports', label: 'Darwin Core Export', icon: <Download size={15} />, perm: 'dataset:export' },
         ],
       },
     ],
@@ -153,20 +161,21 @@ const NAV_SECTIONS: NavSection[] = [
   {
     id: 'administration',
     label: 'Administration',
+    icon: <Settings size={18} />,
     subsections: [
       {
         id: 'admin-access',
         label: 'Access & Structure',
         items: [
-          { to: '/admin/users', label: 'Users & Roles', icon: <Users size={16} />, perm: 'user:read' },
-          { to: '/admin/institutions', label: 'Institutions & Labs', icon: <Building2 size={16} />, perm: 'institution:read' },
+          { to: '/admin/users', label: 'Users & Roles', icon: <Users size={15} />, perm: 'user:read' },
+          { to: '/admin/institutions', label: 'Institutions & Labs', icon: <Building2 size={15} />, perm: 'institution:read' },
         ],
       },
       {
         id: 'admin-compliance',
         label: 'Compliance',
         items: [
-          { to: '/admin/audit', label: 'Audit Log', icon: <ShieldCheck size={16} />, perm: 'audit:read' },
+          { to: '/admin/audit', label: 'Audit Log', icon: <ShieldCheck size={15} />, perm: 'audit:read' },
         ],
       },
     ],
@@ -192,28 +201,38 @@ export function Layout() {
     }
   });
 
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(NAV_SECTIONS.map((s) => [s.id, true])),
-  );
-  const [openSubsections, setOpenSubsections] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(NAV_SECTIONS.flatMap((s) => s.subsections.map((sub) => [sub.id, true]))),
+  const visibleSections = useMemo(
+    () =>
+      NAV_SECTIONS.map((sec) => ({
+        ...sec,
+        subsections: sec.subsections
+          .map((sub) => ({
+            ...sub,
+            items: sub.items.filter((item) => !item.perm || hasPermission(item.perm)),
+          }))
+          .filter((sub) => sub.items.length > 0),
+      })).filter((sec) => sec.subsections.length > 0),
+    [hasPermission],
   );
 
+  const routeSectionId = useMemo(() => {
+    for (const sec of visibleSections) {
+      if (sec.subsections.some((sub) => sub.items.some((item) => matchesPath(location.pathname, item)))) {
+        return sec.id;
+      }
+    }
+    return visibleSections[0]?.id ?? null;
+  }, [visibleSections, location.pathname]);
+
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(routeSectionId);
   const [quickQuery, setQuickQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
   const [scanOpen, setScanOpen] = useState(false);
 
-  // Ensure the active route's section & subsection stay expanded when navigating
+  // Sync active section whenever the user navigates to a different area
   useEffect(() => {
-    for (const sec of NAV_SECTIONS) {
-      for (const sub of sec.subsections) {
-        if (sub.items.some((item) => matchesPath(location.pathname, item))) {
-          setOpenSections((prev) => (prev[sec.id] ? prev : { ...prev, [sec.id]: true }));
-          setOpenSubsections((prev) => (prev[sub.id] ? prev : { ...prev, [sub.id]: true }));
-        }
-      }
-    }
-  }, [location.pathname]);
+    if (routeSectionId) setActiveSectionId(routeSectionId);
+  }, [routeSectionId]);
 
   useEffect(() => {
     try {
@@ -251,7 +270,9 @@ export function Layout() {
     navigate(`/specimens?q=${encodeURIComponent(trimmed)}`);
   };
 
-  const toggleSidebar = () => {
+  const activeSection = visibleSections.find((s) => s.id === activeSectionId) ?? null;
+
+  const toggleMainRail = () => {
     if (window.innerWidth <= 820) {
       setMobileOpen((v) => !v);
     } else {
@@ -259,176 +280,147 @@ export function Layout() {
     }
   };
 
-  const toggleSection = (id: string) => {
-    setOpenSections((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const toggleSubsection = (id: string) => {
-    setOpenSubsections((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
   return (
     <div className="app-shell">
       {mobileOpen && <div className="sidebar-backdrop" onClick={() => setMobileOpen(false)} />}
 
-      <aside className={`sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'open' : ''}`}>
-        <div className="sidebar-brand">
-          <div className="sidebar-brand-icon" title="Smart Herbarium">
-            <Leaf size={18} />
-          </div>
-          {!collapsed && (
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="sidebar-brand-title">Smart Herbarium</div>
-              <div className="sidebar-brand-sub">Botanical Collection Platform</div>
+      <div className={`nav-rail-shell ${mobileOpen ? 'open' : ''}`}>
+        {/* Primary Sidebar: Main Sections (collapsible & always extendable) */}
+        <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
+          <div className="sidebar-brand">
+            <div className="sidebar-brand-icon" title="Smart Herbarium">
+              <Leaf size={18} />
             </div>
-          )}
-          {!collapsed && (
+            {!collapsed && (
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="sidebar-brand-title">Smart Herbarium</div>
+                <div className="sidebar-brand-sub">Collection Platform</div>
+              </div>
+            )}
             <button
-              className="btn btn-ghost btn-sm"
-              style={{ color: 'var(--text-on-dark)', padding: '0 6px' }}
-              onClick={() => (mobileOpen ? setMobileOpen(false) : setCollapsed(true))}
-              aria-label="Collapse navigation"
-              title="Collapse sidebar"
+              type="button"
+              className="sidebar-toggle-btn"
+              onClick={() => setCollapsed((v) => !v)}
+              aria-label={collapsed ? 'Extend main sidebar' : 'Collapse main sidebar'}
+              title={collapsed ? 'Extend sidebar' : 'Collapse sidebar'}
             >
-              {mobileOpen ? <X size={16} /> : <ChevronLeft size={16} />}
+              {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
             </button>
-          )}
-        </div>
+          </div>
 
-        <nav className="sidebar-nav">
-          {NAV_SECTIONS.map((section, secIdx) => {
-            const visibleSubsections = section.subsections
-              .map((sub) => ({
-                ...sub,
-                items: sub.items.filter((item) => !item.perm || hasPermission(item.perm)),
-              }))
-              .filter((sub) => sub.items.length > 0);
-
-            if (visibleSubsections.length === 0) return null;
-
-            if (collapsed) {
+          <nav className="sidebar-nav">
+            {visibleSections.map((section) => {
+              const isActive = activeSectionId === section.id;
+              const hasUnread =
+                section.id === 'overview' && unreadCount > 0;
               return (
-                <div key={section.id}>
-                  {secIdx > 0 && <div className="nav-rail-divider" />}
-                  {visibleSubsections.flatMap((sub) =>
-                    sub.items.map((item) => (
-                      <NavLink
-                        key={item.to}
-                        to={item.to}
-                        end={item.end}
-                        title={`${section.label} › ${item.label}`}
-                        className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-                        onClick={() => setMobileOpen(false)}
-                      >
-                        {item.icon}
-                        {item.to === '/notifications' && unreadCount > 0 && (
-                          <span
-                            style={{
-                              position: 'absolute',
-                              top: 6,
-                              right: 8,
-                              width: 8,
-                              height: 8,
-                              borderRadius: '50%',
-                              background: '#fbbf24',
-                            }}
-                          />
-                        )}
-                      </NavLink>
-                    )),
-                  )}
-                </div>
-              );
-            }
-
-            const secOpen = openSections[section.id] ?? true;
-
-            return (
-              <div className="nav-section" key={section.id}>
                 <button
+                  key={section.id}
                   type="button"
-                  className="nav-section-header"
-                  onClick={() => toggleSection(section.id)}
-                  aria-expanded={secOpen}
+                  title={section.label}
+                  className={`section-btn ${isActive ? 'active' : ''}`}
+                  onClick={() =>
+                    setActiveSectionId((cur) => (cur === section.id ? null : section.id))
+                  }
                 >
-                  <span>{section.label}</span>
-                  {secOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                  {section.icon}
+                  {!collapsed && <span style={{ flex: 1 }}>{section.label}</span>}
+                  {!collapsed && hasUnread && <Badge tone="amber">{unreadCount}</Badge>}
+                  {collapsed && hasUnread && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: 6,
+                        right: 8,
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        background: '#fbbf24',
+                      }}
+                    />
+                  )}
                 </button>
+              );
+            })}
+          </nav>
 
-                {secOpen &&
-                  visibleSubsections.map((sub) => {
-                    const subOpen = openSubsections[sub.id] ?? true;
-                    return (
-                      <div className="nav-subsection" key={sub.id}>
-                        <button
-                          type="button"
-                          className="nav-subsection-header"
-                          onClick={() => toggleSubsection(sub.id)}
-                          aria-expanded={subOpen}
-                        >
-                          <span>{sub.label}</span>
-                          {subOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                        </button>
+          <div style={{ padding: collapsed ? '12px 10px' : '12px 14px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+            {!collapsed && (
+              <>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{user?.fullName}</div>
+                <div style={{ fontSize: 11, color: 'var(--text-on-dark-muted)', marginBottom: 8 }}>
+                  {user?.roles.map((r) => ROLE_LABELS[r] ?? r).join(', ')}
+                </div>
+              </>
+            )}
+            <button
+              className="btn btn-secondary btn-sm"
+              style={{
+                width: '100%',
+                padding: collapsed ? 0 : undefined,
+                background: 'rgba(255,255,255,0.08)',
+                color: '#fff',
+                borderColor: 'rgba(255,255,255,0.16)',
+              }}
+              title="Sign out"
+              onClick={() => void logout()}
+            >
+              <LogOut size={14} />
+              {!collapsed && 'Sign out'}
+            </button>
+          </div>
+        </aside>
 
-                        {subOpen &&
-                          sub.items.map((item) => (
-                            <NavLink
-                              key={item.to}
-                              to={item.to}
-                              end={item.end}
-                              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-                              onClick={() => setMobileOpen(false)}
-                            >
-                              {item.icon}
-                              <span style={{ flex: 1 }}>{item.label}</span>
-                              {item.to === '/notifications' && unreadCount > 0 && (
-                                <Badge tone="amber">{unreadCount}</Badge>
-                              )}
-                            </NavLink>
-                          ))}
-                      </div>
-                    );
-                  })}
-              </div>
-            );
-          })}
-        </nav>
-
-        <div style={{ padding: collapsed ? '12px 10px' : '12px 14px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-          {!collapsed && (
-            <>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>{user?.fullName}</div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-on-dark-muted)', marginBottom: 8 }}>
-                {user?.roles.map((r) => ROLE_LABELS[r] ?? r).join(', ')}
-              </div>
-            </>
-          )}
-          <button
-            className="btn btn-secondary btn-sm"
-            style={{
-              width: '100%',
-              padding: collapsed ? 0 : undefined,
-              background: 'rgba(255,255,255,0.08)',
-              color: '#fff',
-              borderColor: 'rgba(255,255,255,0.16)',
-            }}
-            title="Sign out"
-            onClick={() => void logout()}
-          >
-            <LogOut size={14} />
-            {!collapsed && 'Sign out'}
-          </button>
-        </div>
-      </aside>
+        {/* Smaller Secondary Sidebar: Subsections shown ONLY when a Main Section is active */}
+        {activeSection && (
+          <aside className="sub-sidebar" aria-label={`${activeSection.label} subsections`}>
+            <div className="sub-sidebar-header">
+              <span className="sub-sidebar-title">{activeSection.label}</span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                style={{ width: 28, height: 28, padding: 0 }}
+                onClick={() => setActiveSectionId(null)}
+                title="Close subsection panel"
+                aria-label="Close subsection panel"
+              >
+                <X size={14} />
+              </button>
+            </div>
+            <nav className="sub-sidebar-nav">
+              {activeSection.subsections.map((sub) => (
+                <div key={sub.id}>
+                  <div className="sub-group-label">{sub.label}</div>
+                  {sub.items.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      className={({ isActive }) => `sub-nav-link ${isActive ? 'active' : ''}`}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {item.icon}
+                      <span style={{ flex: 1 }}>{item.label}</span>
+                      {item.to === '/notifications' && unreadCount > 0 && (
+                        <Badge tone="amber">{unreadCount}</Badge>
+                      )}
+                    </NavLink>
+                  ))}
+                </div>
+              ))}
+            </nav>
+          </aside>
+        )}
+      </div>
 
       <div className="main-column">
         <header className="topbar">
           <div className="topbar-left">
             <button
               className="btn btn-ghost btn-sm"
-              onClick={toggleSidebar}
-              aria-label="Toggle navigation"
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              onClick={toggleMainRail}
+              aria-label={collapsed ? 'Extend navigation' : 'Collapse navigation'}
+              title={collapsed ? 'Extend navigation' : 'Collapse navigation'}
             >
               <Menu size={18} />
             </button>
