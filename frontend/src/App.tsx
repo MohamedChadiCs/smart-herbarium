@@ -33,8 +33,8 @@ import { StoragePage } from './pages/StoragePage';
 import { TaxonomyPage } from './pages/TaxonomyPage';
 import { UsersAdminPage } from './pages/UsersAdminPage';
 
-function RequireAuth({ children, perm }: { children: React.ReactNode; perm?: Permission }) {
-  const { user, loading, hasPermission } = useAuth();
+function RequireAuth({ children, perm }: { children: React.ReactNode; perm?: Permission | Permission[] }) {
+  const { user, loading, hasPermission, hasAnyPermission } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -47,10 +47,15 @@ function RequireAuth({ children, perm }: { children: React.ReactNode; perm?: Per
   if (!user) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
-  if (perm && !hasPermission(perm)) {
+  const allowed = !perm
+    ? true
+    : Array.isArray(perm)
+      ? hasAnyPermission(...perm)
+      : hasPermission(perm);
+  if (perm && !allowed) {
     return (
       <div className="alert alert-error">
-        You do not have permission (<span className="mono">{perm}</span>) to view this page.
+        You do not have permission (<span className="mono">{Array.isArray(perm) ? perm.join(' | ') : perm}</span>) to view this page.
       </div>
     );
   }
@@ -93,7 +98,7 @@ export function App() {
 
             <Route path="/projects" element={<RequireAuth perm="project:read"><ProjectsPage /></RequireAuth>} />
             <Route path="/projects/:id" element={<RequireAuth perm="project:read"><ProjectDetailPage /></RequireAuth>} />
-            <Route path="/observations" element={<RequireAuth perm="specimen:read"><ObservationsPage /></RequireAuth>} />
+            <Route path="/observations" element={<RequireAuth perm={['observation:create', 'observation:review']}><ObservationsPage /></RequireAuth>} />
 
             <Route path="/map" element={<RequireAuth perm="gis:read"><MapPage /></RequireAuth>} />
             <Route path="/analytics" element={<RequireAuth perm="analytics:read"><AnalyticsPage /></RequireAuth>} />

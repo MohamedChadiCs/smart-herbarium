@@ -34,6 +34,8 @@ export function ObservationsPage() {
 
   const [createOpen, setCreateOpen] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  const [projects, setProjects] = useState<{ id: string; title: string; myMembership: { role: string; status: string } | null }[]>([]);
+  const [projectId, setProjectId] = useState('');
   const [specimenId, setSpecimenId] = useState('');
   const [categoryCode, setCategoryCode] = useState('');
   const [description, setDescription] = useState('');
@@ -50,6 +52,16 @@ export function ObservationsPage() {
       setMeta(obsRes.meta);
       setCategories(catRes.data);
       if (catRes.data[0] && !categoryCode) setCategoryCode(catRes.data[0].code);
+      if (hasPermission('observation:create')) {
+        const pr = await api.get<{ data: typeof projects }>('/research/projects', { mine: 'true', pageSize: 100 });
+        const contrib = pr.data.filter(
+          (x) => x.myMembership?.status === 'active' && ['owner', 'lead', 'contributor'].includes(x.myMembership.role),
+        );
+        setProjects(contrib);
+        if (!hasPermission('observation:standalone') && contrib[0] && !projectId) {
+          setProjectId(contrib[0].id);
+        }
+      }
     } catch (err) {
       setError(err);
     } finally {
@@ -65,7 +77,12 @@ export function ObservationsPage() {
     e.preventDefault();
     setError(null);
     try {
-      await api.post('/observations', { specimenId, categoryCode, description });
+      await api.post('/observations', {
+        specimenId,
+        projectId: projectId || null,
+        categoryCode,
+        description,
+      });
       setCreateOpen(false);
       setSpecimenId('');
       setDescription('');
@@ -145,6 +162,24 @@ export function ObservationsPage() {
 
       <Modal title="Record Observation" open={createOpen} onClose={() => setCreateOpen(false)}>
         <form className="stack" onSubmit={handleCreate}>
+          <label className="field">
+            <span className="field-label">
+              Research Project {hasPermission('observation:standalone') ? '(optional)' : '*'}
+            </span>
+            <select
+              className="select"
+              required={!hasPermission('observation:standalone')}
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+            >
+              {hasPermission('observation:standalone') ? (
+                <option value="">Standalone (herbarium-wide)</option>
+              ) : (
+                <option value="">Select a project you belong to…</option>
+              )}
+              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            </select>
+          </label>
           <div className="field">
             <div className="row-between">
               <span className="field-label">Specimen UUID *</span>

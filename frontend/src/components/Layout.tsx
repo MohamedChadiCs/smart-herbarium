@@ -43,7 +43,7 @@ interface NavItem {
   to: string;
   label: string;
   icon: React.ReactNode;
-  perm?: Permission;
+  perm?: Permission | Permission[];
   end?: boolean;
 }
 
@@ -136,7 +136,7 @@ const NAV_SECTIONS: NavSection[] = [
         label: 'Field & Studies',
         items: [
           { to: '/projects', label: 'Projects', icon: <FolderKanban size={15} />, perm: 'project:read' },
-          { to: '/observations', label: 'Observations', icon: <FlaskConical size={15} />, perm: 'specimen:read' },
+          { to: '/observations', label: 'Observations', icon: <FlaskConical size={15} />, perm: ['observation:create', 'observation:review'] },
         ],
       },
     ],
@@ -194,7 +194,7 @@ function matchesPath(pathname: string, item: NavItem): boolean {
 }
 
 export function Layout() {
-  const { user, logout, hasPermission } = useAuth();
+  const { user, logout, hasPermission, hasAnyPermission } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -214,11 +214,16 @@ export function Layout() {
         subsections: sec.subsections
           .map((sub) => ({
             ...sub,
-            items: sub.items.filter((item) => !item.perm || hasPermission(item.perm)),
+            items: sub.items.filter((item) => {
+              if (!item.perm) return true;
+              return Array.isArray(item.perm)
+                ? hasAnyPermission(...item.perm)
+                : hasPermission(item.perm);
+            }),
           }))
           .filter((sub) => sub.items.length > 0),
       })).filter((sec) => sec.subsections.length > 0),
-    [hasPermission],
+    [hasPermission, hasAnyPermission],
   );
 
   const routeSectionId = useMemo(() => {

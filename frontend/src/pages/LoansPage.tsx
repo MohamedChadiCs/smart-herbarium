@@ -19,6 +19,7 @@ interface LoanRow {
   id: string;
   status: string;
   purpose: string;
+  borrowerId: string;
   borrower: string | null;
   borrowerInstitution: string | null;
   dueOn: string | null;
@@ -28,7 +29,7 @@ interface LoanRow {
 }
 
 export function LoansPage() {
-  const { hasPermission } = useAuth();
+  const { user, hasPermission, hasAnyPermission } = useAuth();
   const [status, setStatus] = useState('');
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [rows, setRows] = useState<LoanRow[]>([]);
@@ -194,7 +195,7 @@ export function LoansPage() {
                     </td>
                     <td>
                       <div className="row">
-                        {l.status === 'requested' && hasPermission('loan:review') && (
+                        {l.status === 'requested' && hasPermission('loan:review') && l.borrowerId !== user?.id && (
                           <>
                             <button className="btn btn-primary btn-sm" onClick={() => void act(l.id, 'approve')}>
                               <Check size={13} /> Approve
@@ -214,7 +215,8 @@ export function LoansPage() {
                             <RotateCcw size={13} /> Return
                           </button>
                         )}
-                        {(l.status === 'requested' || l.status === 'approved') && (
+                        {(l.status === 'requested' || l.status === 'approved') &&
+                          (l.borrowerId === user?.id || hasAnyPermission('loan:review', 'loan:process')) && (
                           <button className="btn btn-ghost btn-sm" onClick={() => void act(l.id, 'cancel')}>
                             Cancel
                           </button>

@@ -44,7 +44,7 @@ export const ROLE_PERMISSIONS: Record<RoleCode, readonly Permission[]> = {
   system_admin: [
     'user:read', 'user:create', 'user:update', 'role:read', 'role:assign',
     'institution:read', 'institution:manage', 'audit:read', 'setting:read', 'setting:manage',
-    'specimen:read', 'digitisation:read', 'quality:read', 'analytics:read', 'report:generate', 'project:read', 'project:manage',
+    'analytics:read', 'report:generate', 'project:read', 'project:manage',
   ],
   director: [
     'user:read', 'institution:read', 'collection:manage', 'audit:read', 'setting:read',

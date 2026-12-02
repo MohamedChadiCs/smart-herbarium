@@ -35,7 +35,7 @@ describe('HTTP hardening', () => {
     for (const r of [bad, big, nf]) { const t = JSON.stringify(r.body); expect(t).not.toMatch(/node_modules|at \w+ \(|stack|SELECT |postgres/i); }
   });
   it('treats path parameters as untrusted', async () => {
-    const u = await makeUser('system_admin'); const t = (await loginAs(u.email)).token;
+    const u = await makeUser('researcher'); const t = (await loginAs(u.email)).token;
     for (const p of ["/specimens/1'%20OR%20'1'='1", '/specimens/../users', '/research/projects/%00', '/public/specimens/%27%3B%20DROP%20TABLE%20users']) {
       const r = await request(app).get(`/api/v1${p}`).set(bearer(t));
       expect([400, 404]).toContain(r.status);

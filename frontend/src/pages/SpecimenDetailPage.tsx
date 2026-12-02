@@ -382,6 +382,9 @@ export function SpecimenDetailPage() {
 
   const imageFiles = spec.files.filter((f) => f.mimeType.startsWith('image/'));
   const mainPhoto = imageFiles.find((f) => f.role === 'main_photo') ?? imageFiles[0] ?? null;
+  const isHerbariumMember = Boolean(user?.herbariumIds.includes(spec.herbariumId));
+  const canSeeStorageTab = isHerbariumMember && (hasPermission('storage:read') || hasPermission('specimen:move'));
+  const canSeeHistoryTab = isHerbariumMember;
 
   return (
     <div className="stack">
@@ -390,7 +393,7 @@ export function SpecimenDetailPage() {
         subtitle={`${spec.accessionCode} · ${spec.herbarium}`}
         actions={
           <>
-            {hasPermission('label:print') && (
+            {isHerbariumMember && hasPermission('label:print') && (
               <button
                 className="btn btn-secondary"
                 onClick={() => void triggerDownload(`/specimens/${spec.id}/label.pdf?scheme=both`, `${spec.accessionCode}-label.pdf`)}
@@ -398,12 +401,12 @@ export function SpecimenDetailPage() {
                 <Printer size={15} /> Print Label
               </button>
             )}
-            {hasPermission('specimen:update') && spec.recordStatus === 'active' && (
+            {isHerbariumMember && hasPermission('specimen:update') && spec.recordStatus === 'active' && (
               <button className="btn btn-secondary" onClick={() => setEditOpen(true)}>
                 <Edit3 size={15} /> Edit
               </button>
             )}
-            {hasPermission('specimen:archive') &&
+            {isHerbariumMember && hasPermission('specimen:archive') &&
               (spec.recordStatus === 'active' ? (
                 <button className="btn btn-danger" onClick={() => setArchiveOpen(true)}>
                   <Archive size={15} /> Archive
@@ -443,16 +446,20 @@ export function SpecimenDetailPage() {
         <button className={`tab ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}>Overview</button>
         <button className={`tab ${tab === 'ids' ? 'active' : ''}`} onClick={() => setTab('ids')}>Identifications ({ids.length})</button>
         <button className={`tab ${tab === 'files' ? 'active' : ''}`} onClick={() => setTab('files')}>Files &amp; Photos ({spec.files.length})</button>
-        {hasPermission('code:manage') && (
+        {isHerbariumMember && hasPermission('code:manage') && (
           <button className={`tab ${tab === 'codes' ? 'active' : ''}`} onClick={() => setTab('codes')}>QR &amp; Barcodes</button>
         )}
-        <button className={`tab ${tab === 'storage' ? 'active' : ''}`} onClick={() => setTab('storage')}>Storage &amp; Movements</button>
-        <button className={`tab ${tab === 'history' ? 'active' : ''}`} onClick={() => setTab('history')}>Audit History</button>
+        {canSeeStorageTab && (
+          <button className={`tab ${tab === 'storage' ? 'active' : ''}`} onClick={() => setTab('storage')}>Storage &amp; Movements</button>
+        )}
+        {canSeeHistoryTab && (
+          <button className={`tab ${tab === 'history' ? 'active' : ''}`} onClick={() => setTab('history')}>Audit History</button>
+        )}
       </div>
 
       {tab === 'overview' && (
         <div className="stack">
-          {spec.digitisationStatus && (
+          {spec.digitisationStatus && hasPermission('digitisation:read') && isHerbariumMember && (
             <div className="card">
               <div className="card-header">
                 <h3 className="card-title">Digitisation Pipeline</h3>
@@ -558,11 +565,11 @@ export function SpecimenDetailPage() {
                   <ImageIcon size={32} className="muted" style={{ margin: '0 auto' }} />
                   <div style={{ fontWeight: 500 }}>No specimen photograph yet</div>
                   <div className="text-sm muted">
-                    {hasPermission('file:upload')
+                    {isHerbariumMember && hasPermission('file:upload')
                       ? 'Upload a pressed sheet photograph (JPEG, PNG, or WebP) to represent this specimen.'
-                      : 'Sign in as a Botanist, Researcher, or Technician to upload specimen photographs.'}
+                      : 'No photograph has been attached to this specimen yet.'}
                   </div>
-                  {hasPermission('file:upload') && (
+                  {isHerbariumMember && hasPermission('file:upload') && (
                     <div>
                       <button className="btn btn-secondary btn-sm" onClick={() => setTab('files')}>
                         <Upload size={14} /> Add Photograph
@@ -652,7 +659,7 @@ export function SpecimenDetailPage() {
                   <Badge tone={quality.exportReady ? 'green' : 'red'}>
                     {quality.score}/100 · {quality.grade} · {quality.exportReady ? 'Export ready' : `${quality.errorCount} error(s)`}
                   </Badge>
-                  {hasPermission('quality:validate') && (
+                  {isHerbariumMember && hasPermission('quality:validate') && (
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => void api.post('/quality/validate', { specimenId: spec.id }).then(() => load()).catch(setError)}
@@ -685,7 +692,7 @@ export function SpecimenDetailPage() {
 
       {tab === 'ids' && (
         <div className="stack">
-          {hasPermission('identification:propose') && (
+          {isHerbariumMember && hasPermission('identification:propose') && (
             <div className="card">
               <div className="card-header"><h3 className="card-title">Propose Identification</h3></div>
               <form className="card-body grid grid-2" onSubmit={proposeId}>
@@ -731,7 +738,7 @@ export function SpecimenDetailPage() {
                       <td>{row.identifiedBy?.name ?? '—'}</td>
                       <td>{row.reviewedBy ?? '—'}</td>
                       <td>
-                        {row.status === 'proposed' && hasPermission('identification:review') && (
+                        {row.status === 'proposed' && isHerbariumMember && hasPermission('identification:review') && row.identifiedBy?.id !== user?.id && (
                           <div className="row">
                             <button className="btn btn-primary btn-sm" onClick={() => void reviewId(row.id, 'approve')}>
                               <Check size={13} /> Approve
@@ -753,7 +760,7 @@ export function SpecimenDetailPage() {
 
       {tab === 'files' && (
         <div className="stack">
-          {hasPermission('file:upload') ? (
+          {isHerbariumMember && hasPermission('file:upload') && (
             <div className="card">
               <div className="card-header"><h3 className="card-title">Upload Photo or Attachment</h3></div>
               <form className="card-body grid grid-3" onSubmit={handleUpload} style={{ alignItems: 'end' }}>
@@ -775,10 +782,6 @@ export function SpecimenDetailPage() {
                   <button className="btn btn-primary" type="submit"><Upload size={15} /> Upload</button>
                 </div>
               </form>
-            </div>
-          ) : (
-            <div className="alert alert-info">
-              Uploading specimen photos requires the <span className="mono">file:upload</span> permission (available to Botanist, Researcher, and Technician roles).
             </div>
           )}
 

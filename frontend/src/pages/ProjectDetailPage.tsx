@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Download, Plus } from 'lucide-react';
 import { api, triggerDownload } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 import { Badge, ErrorBanner, PageHeader, Spinner } from '../components/Ui';
 
 interface ProjectDetail {
@@ -13,10 +14,13 @@ interface ProjectDetail {
   status: string;
   visibility: string;
   version: number;
+  myMembership: { role: 'owner' | 'lead' | 'contributor' | 'viewer'; status: string } | null;
+  canAdminister: boolean;
 }
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { hasPermission } = useAuth();
   const [tab, setTab] = useState<'overview' | 'members' | 'milestones' | 'notes' | 'publications' | 'specimens'>('overview');
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [members, setMembers] = useState<{ userId: string; name: string; role: string; status: string; responsibilities: string | null }[]>([]);
@@ -85,18 +89,26 @@ export function ProjectDetailPage() {
   if (loading) return <Spinner />;
   if (!project) return <ErrorBanner error={error ?? 'Project not found'} />;
 
+  const isMember = project.myMembership?.status === 'active';
+  const isLead = isMember && (project.myMembership?.role === 'owner' || project.myMembership?.role === 'lead');
+  const isContributor = isLead || (isMember && project.myMembership?.role === 'contributor');
+  const canSeeMembers = isMember || project.canAdminister;
+
   return (
     <div className="stack">
       <PageHeader
         title={project.title}
         subtitle={project.domain ?? 'Research Project'}
         actions={
-          <button
-            className="btn btn-secondary"
-            onClick={() => void triggerDownload(`/research/projects/${project.id}/export.csv`, `project-${project.id}.csv`)}
-          >
-            <Download size={15} /> Export Dataset CSV
-          </button>
+          isLead &&
+          hasPermission('dataset:export') && (
+            <button
+              className="btn btn-secondary"
+              onClick={() => void triggerDownload(`/research/projects/${project.id}/export.csv`, `project-${project.id}.csv`)}
+            >
+              <Download size={15} /> Export Dataset CSV
+            </button>
+          )
         }
       />
 
@@ -104,11 +116,17 @@ export function ProjectDetailPage() {
 
       <div className="tabs">
         <button className={`tab ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}>Overview</button>
-        <button className={`tab ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>Members</button>
-        <button className={`tab ${tab === 'milestones' ? 'active' : ''}`} onClick={() => setTab('milestones')}>Milestones</button>
-        <button className={`tab ${tab === 'notes' ? 'active' : ''}`} onClick={() => setTab('notes')}>Notes</button>
-        <button className={`tab ${tab === 'publications' ? 'active' : ''}`} onClick={() => setTab('publications')}>Publications</button>
-        <button className={`tab ${tab === 'specimens' ? 'active' : ''}`} onClick={() => setTab('specimens')}>Specimens</button>
+        {canSeeMembers && (
+          <button className={`tab ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>Members</button>
+        )}
+        {isMember && (
+          <>
+            <button className={`tab ${tab === 'milestones' ? 'active' : ''}`} onClick={() => setTab('milestones')}>Milestones</button>
+            <button className={`tab ${tab === 'notes' ? 'active' : ''}`} onClick={() => setTab('notes')}>Notes</button>
+            <button className={`tab ${tab === 'publications' ? 'active' : ''}`} onClick={() => setTab('publications')}>Publications</button>
+            <button className={`tab ${tab === 'specimens' ? 'active' : ''}`} onClick={() => setTab('specimens')}>Specimens</button>
+          </>
+        )}
       </div>
 
       {tab === 'overview' && (
@@ -144,17 +162,19 @@ export function ProjectDetailPage() {
         </div>
       )}
 
-      {tab === 'milestones' && (
+      {tab === 'milestones' && isMember && (
         <div className="stack">
-          <form className="card card-body row" onSubmit={addMilestone}>
-            <input className="input" placeholder="New milestone title…" value={newMilestone} onChange={(e) => setNewMilestone(e.target.value)} />
-            <button className="btn btn-primary" type="submit"><Plus size={14} /> Add</button>
-          </form>
+          {isLead && (
+            <form className="card card-body row" onSubmit={addMilestone}>
+              <input className="input" placeholder="New milestone title…" value={newMilestone} onChange={(e) => setNewMilestone(e.target.value)} />
+              <button className="btn btn-primary" type="submit"><Plus size={14} /> Add</button>
+            </form>
+          )}
           <div className="card card-body stack">
             {milestones.map((m) => (
-              <label key={m.id} className="row-between" style={{ cursor: 'pointer' }}>
+              <label key={m.id} className="row-between" style={{ cursor: isLead ? 'pointer' : 'default' }}>
                 <span className="row">
-                  <input type="checkbox" checked={m.completed} onChange={() => void toggleMilestone(m)} />
+                  <input type="checkbox" disabled={!isLead} checked={m.completed} onChange={() => void toggleMilestone(m)} />
                   <span style={{ textDecoration: m.completed ? 'line-through' : 'none' }}>{m.title}</span>
                 </span>
                 <span className="mono text-sm muted">{m.dueOn ?? ''}</span>
@@ -164,14 +184,16 @@ export function ProjectDetailPage() {
         </div>
       )}
 
-      {tab === 'notes' && (
+      {tab === 'notes' && isMember && (
         <div className="stack">
-          <form className="card card-body stack" onSubmit={addNote}>
-            <textarea className="textarea" placeholder="Add research note…" value={newNote} onChange={(e) => setNewNote(e.target.value)} />
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button className="btn btn-primary" type="submit">Post Note</button>
-            </div>
-          </form>
+          {isContributor && (
+            <form className="card card-body stack" onSubmit={addNote}>
+              <textarea className="textarea" placeholder="Add research note…" value={newNote} onChange={(e) => setNewNote(e.target.value)} />
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button className="btn btn-primary" type="submit">Post Note</button>
+              </div>
+            </form>
+          )}
           {notes.map((n) => (
             <div className="card card-body" key={n.id}>
               <div className="text-sm muted">{n.author} · {new Date(n.createdAt).toLocaleString()}</div>

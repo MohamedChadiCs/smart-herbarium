@@ -18,14 +18,14 @@ Permissions are necessary, not sufficient: scope (herbarium access, project memb
 | `audit:read` | x | x |  |  |  |  |
 | `setting:read` | x | x |  |  |  |  |
 | `setting:manage` | x |  |  |  |  |  |
-| `specimen:read` | x | x | x | x | x | x |
+| `specimen:read` |  | x | x | x | x | x |
 | `specimen:create` |  |  | x |  | x |  |
 | `specimen:update` |  |  | x |  | x |  |
 | `specimen:archive` |  | x |  |  |  |  |
 | `specimen:move` |  |  |  |  | x |  |
 | `specimen:export` |  | x | x |  |  |  |
 | `specimen:publish` |  | x | x |  |  |  |
-| `digitisation:read` | x | x | x | x | x | x |
+| `digitisation:read` |  | x | x | x | x | x |
 | `digitisation:manage` |  |  | x |  | x |  |
 | `digitisation:verify` |  | x | x |  |  |  |
 | `digitisation:publish` |  | x | x |  |  |  |
@@ -56,5 +56,5 @@ Permissions are necessary, not sufficient: scope (herbarium access, project memb
 | `conservation:manage` |  |  |  |  | x |  |
 | `environment:read` |  | x | x |  | x |  |
 | `environment:manage` |  |  |  |  | x |  |
-| `quality:read` | x | x | x | x | x |  |
+| `quality:read` |  | x | x | x | x |  |
 | `quality:validate` |  | x | x |  | x |  |
