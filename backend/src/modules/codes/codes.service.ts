@@ -102,15 +102,33 @@ export async function buildLabelsPdf(specimenIds: string[], scheme: Scheme | 'bo
     const qr = codes.find((c) => c.specimen_id === id && c.scheme === 'qr');
     const bar = codes.find((c) => c.specimen_id === id && c.scheme === 'code128');
     doc.addPage();
+    const hasBarcode = (scheme === 'code128' || scheme === 'both') && Boolean(bar);
+    const textBottomLimit = hasBarcode ? mm(34.5) : mm(46);
     let textX = mm(4);
     if ((scheme === 'qr' || scheme === 'both') && qr) {
       doc.image(await QRCode.toBuffer(qrUrl(qr.code_value), { errorCorrectionLevel: 'M', margin: 0, width: 300 }), mm(4), mm(4), { width: mm(28) });
-      textX = mm(35);
+      textX = mm(34.5);
     }
-    doc.font('Courier-Bold').fontSize(9).fillColor('#000').text(r.accession_code, textX, mm(5), { width: mm(80) - textX - mm(3) });
-    doc.font('Helvetica').fontSize(7).text(r.herbarium, textX, mm(11), { width: mm(80) - textX - mm(3) });
-    if (r.taxon) doc.font('Helvetica-Oblique').fontSize(8).text(r.taxon, textX, mm(18), { width: mm(80) - textX - mm(3) });
-    if ((scheme === 'code128' || scheme === 'both') && bar) {
+    const textWidth = mm(80) - textX - mm(3.5);
+
+    doc.font('Courier-Bold').fontSize(9).fillColor('#000')
+      .text(r.accession_code, textX, mm(4.5), { width: textWidth, height: mm(5), ellipsis: true });
+
+    const herbY = Math.max(doc.y + mm(1), mm(10.5));
+    const herbMaxH = Math.min(mm(10), Math.max(mm(4), textBottomLimit - herbY));
+    doc.font('Helvetica').fontSize(7).fillColor('#222')
+      .text(r.herbarium, textX, herbY, { width: textWidth, height: herbMaxH, ellipsis: true });
+
+    if (r.taxon) {
+      const taxonY = doc.y + mm(1.5);
+      const taxonMaxH = textBottomLimit - taxonY;
+      if (taxonMaxH >= mm(3.5)) {
+        doc.font('Helvetica-Oblique').fontSize(8).fillColor('#000')
+          .text(r.taxon, textX, taxonY, { width: textWidth, height: taxonMaxH, ellipsis: true });
+      }
+    }
+
+    if (hasBarcode && bar) {
       doc.image(await bwipjs.toBuffer({ bcid: 'code128', text: bar.code_value, scale: 2, height: 8, includetext: false }), mm(4), mm(36), { width: mm(72), height: mm(9) });
     }
   }

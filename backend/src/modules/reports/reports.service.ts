@@ -72,24 +72,98 @@ async function build(type: ReportType, h: string, actor: AuthContext): Promise<T
   }
 }
 
-const fmt = (v: unknown) => (v === null || v === undefined ? '' : v instanceof Date ? v.toISOString().slice(0, 10) : String(v));
+const fmt = (v: unknown) => {
+  if (v === null || v === undefined || v === '') return '—';
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  const s = String(v);
+  // Shorten full UUIDs in narrow ID columns so they stay legible without wrapping into adjacent cells
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s) ? s.slice(0, 8) : s;
+};
+
+function computeColumnWidths(t: Table, totalWidth: number): number[] {
+  const weights = t.columns.map((col, i) => {
+    const sampleMax = t.rows.slice(0, 40).reduce((mx, r) => Math.max(mx, fmt(r[i]).length), col.length);
+    return Math.min(34, Math.max(7, sampleMax + 2));
+  });
+  const sum = weights.reduce((a, b) => a + b, 0) || 1;
+  return weights.map((w) => (w / sum) * totalWidth);
+}
 
 function toPdf(t: Table, meta: { herbarium: string; by: string; at: string }): Promise<Buffer> {
   return new Promise((resolve) => {
-    const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 36, info: { Title: t.title } });
+    const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 36, bufferPages: true, info: { Title: t.title } });
     const chunks: Buffer[] = []; doc.on('data', (c: Buffer) => chunks.push(c)); doc.on('end', () => resolve(Buffer.concat(chunks)));
-    const width = doc.page.width - 72, colW = width / t.columns.length;
-    const header = () => { doc.font('Helvetica-Bold').fontSize(8); t.columns.forEach((c, i) => doc.text(c, 36 + i * colW, doc.y, { width: colW - 4, continued: i < t.columns.length - 1, lineBreak: false })); doc.moveDown(0.2); doc.moveTo(36, doc.y).lineTo(36 + width, doc.y).stroke(); doc.moveDown(0.3); };
-    doc.font('Helvetica-Bold').fontSize(14).text(t.title); doc.font('Helvetica').fontSize(8).fillColor('#444').text(`${meta.herbarium}  |  Generated ${meta.at} UTC by ${meta.by}  |  ${t.rows.length} row(s)`).fillColor('#000').moveDown();
-    header();
-    doc.font('Helvetica').fontSize(7.5);
-    for (const row of t.rows) {
-      if (doc.y > doc.page.height - 60) { doc.addPage(); header(); doc.font('Helvetica').fontSize(7.5); }
+
+    const left = 36;
+    const width = doc.page.width - 72;
+    const bottomLimit = doc.page.height - 46;
+    const colWidths = computeColumnWidths(t, width);
+    const colOffsets = colWidths.reduce<number[]>((acc, _w, i) => {
+      acc.push(i === 0 ? left : acc[i - 1]! + colWidths[i - 1]!);
+      return acc;
+    }, []);
+
+    const drawHeader = () => {
+      doc.font('Helvetica-Bold').fontSize(8).fillColor('#111');
+      const headerHeights = t.columns.map((c, i) => doc.heightOfString(c, { width: colWidths[i]! - 6 }));
+      const headerH = Math.max(11, ...headerHeights);
+      const hy = doc.y;
+      doc.save().rect(left, hy - 3, width, headerH + 6).fill('#edf2ed').restore();
+      t.columns.forEach((c, i) => {
+        doc.fillColor('#111').text(c, colOffsets[i]! + 3, hy, { width: colWidths[i]! - 6, height: headerH + 2, ellipsis: true });
+      });
+      const ruleY = hy + headerH + 3;
+      doc.save().lineWidth(0.8).strokeColor('#4b5c50').moveTo(left, ruleY).lineTo(left + width, ruleY).stroke().restore();
+      doc.y = ruleY + 5;
+    };
+
+    doc.font('Helvetica-Bold').fontSize(14).fillColor('#111').text(t.title, left, 36, { width });
+    doc.font('Helvetica').fontSize(8).fillColor('#444')
+      .text(`${meta.herbarium}  |  Generated ${meta.at} UTC by ${meta.by}  |  ${t.rows.length} row(s)`, left, doc.y + 2, { width });
+    doc.fillColor('#000');
+    doc.y += 10;
+
+    drawHeader();
+
+    t.rows.forEach((row, idx) => {
+      doc.font('Helvetica').fontSize(7.5);
+      const cellTexts = row.map((c) => fmt(c).slice(0, 120));
+      const cellHeights = cellTexts.map((txt, i) => doc.heightOfString(txt, { width: colWidths[i]! - 6 }));
+      const rowH = Math.min(26, Math.max(10, ...cellHeights));
+
+      if (doc.y + rowH + 6 > bottomLimit) {
+        doc.addPage();
+        drawHeader();
+      }
+
       const y = doc.y;
-      row.forEach((c, i) => doc.text(fmt(c).slice(0, 60), 36 + i * colW, y, { width: colW - 4, lineBreak: false, ellipsis: true }));
-      doc.y = y + 11;
+      if (idx % 2 === 1) {
+        doc.save().rect(left, y - 2, width, rowH + 4).fill('#f8faf8').restore();
+      }
+      doc.font('Helvetica').fontSize(7.5).fillColor('#111');
+      cellTexts.forEach((txt, i) => {
+        doc.text(txt, colOffsets[i]! + 3, y, { width: colWidths[i]! - 6, height: rowH + 1, ellipsis: true });
+      });
+      const sepY = y + rowH + 2;
+      doc.save().lineWidth(0.35).strokeColor('#e2e7e2').moveTo(left, sepY).lineTo(left + width, sepY).stroke().restore();
+      doc.y = sepY + 3;
+    });
+
+    if (!t.rows.length) {
+      doc.font('Helvetica-Oblique').fontSize(9).fillColor('#555').text('No records.', left, doc.y + 6);
     }
-    if (!t.rows.length) doc.text('No records.');
+
+    const pages = doc.bufferedPageRange();
+    for (let i = 0; i < pages.count; i++) {
+      doc.switchToPage(pages.start + i);
+      const oldBottom = doc.page.margins.bottom;
+      doc.page.margins.bottom = 0;
+      doc.font('Helvetica').fontSize(7.5).fillColor('#666')
+        .text(`Page ${i + 1} of ${pages.count}`, left, doc.page.height - 26, { width, align: 'right', lineBreak: false });
+      doc.page.margins.bottom = oldBottom;
+    }
+
     doc.end();
   });
 }
